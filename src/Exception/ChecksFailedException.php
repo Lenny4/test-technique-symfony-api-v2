@@ -2,7 +2,7 @@
 
 namespace App\Exception;
 
-use App\Subscription\Check\CheckFailure;
+use App\Service\Check\CheckFailure;
 
 final class ChecksFailedException extends \DomainException
 {

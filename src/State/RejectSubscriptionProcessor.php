@@ -5,7 +5,7 @@ namespace App\State;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\Entity\Subscription;
-use App\Subscription\SubscriptionLifecycle;
+use App\Service\SubscriptionLifecycle;
 
 /**
  * @implements ProcessorInterface<Subscription, Subscription>

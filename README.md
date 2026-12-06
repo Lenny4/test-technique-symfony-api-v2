@@ -53,7 +53,7 @@ src/
   Entity/          entités et règles du domaine
   Enum/            types de produit, statuts et transitions permises
   Dto/ State/      entrées et processors API Platform
-  Subscription/    cycle de vie et contrôles avant validation
+  Service/         cycle de vie et contrôles avant validation
   Doctrine/        recherche et archivage
   Message/ MessageHandler/  message asynchrone et historique
   Kyc/             KycCheckerInterface + RemoteKycChecker (Conformité) + cache et mesure
@@ -93,11 +93,11 @@ Les commandes de lancement n'ont pas changé. Pour consommer les messages : `mak
 | Sujet | Fichiers |
 |---|---|
 | Règles de transition | `Entity/Subscription.php`, `Enum/SubscriptionStatus.php` |
-| Orchestration (contrôles, enregistrement, message) | `Subscription/SubscriptionLifecycle.php` |
+| Orchestration (contrôles, enregistrement, message) | `Service/SubscriptionLifecycle.php` |
 | Historique | `MessageHandler/RecordSubscriptionHistory.php` |
 | Recherche et archivage | `Doctrine/` |
-| Contrôles communs | `Subscription/Check/` |
-| Contrôles par type de produit | `Subscription/Check/Eligibility/` |
+| Contrôles communs | `Service/Check/` |
+| Contrôles par type de produit | `Service/Check/Eligibility/` |
 | Cache et mesure KYC | `Kyc/CachedKycChecker.php`, `Kyc/TimedKycChecker.php` |
 
 Ajouter un contrôle commun : une classe qui implémente `SubscriptionCheck`. Ajouter un type de produit : un cas dans `ProductType` et une classe `EligibilityRule`. Un type sans règle provoque une erreur plutôt qu'une validation sans contrôle, et un test le détecte.

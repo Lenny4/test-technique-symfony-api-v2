@@ -7,7 +7,7 @@ use ApiPlatform\State\ProcessorInterface;
 use ApiPlatform\Validator\Exception\ValidationException;
 use App\Entity\Subscription;
 use App\Exception\ChecksFailedException;
-use App\Subscription\SubscriptionLifecycle;
+use App\Service\SubscriptionLifecycle;
 use Symfony\Component\Validator\ConstraintViolation;
 use Symfony\Component\Validator\ConstraintViolationList;
 

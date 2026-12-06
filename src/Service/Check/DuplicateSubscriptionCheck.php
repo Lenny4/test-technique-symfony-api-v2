@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Subscription\Check;
+namespace App\Service\Check;
 
 use App\Entity\Subscription;
 use App\Enum\SubscriptionStatus;

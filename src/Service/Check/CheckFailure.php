@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Subscription\Check;
+namespace App\Service\Check;
 
 /**
  * Un contrôle en échec. Le code est stable (les clients peuvent s'appuyer dessus), le message peut changer.

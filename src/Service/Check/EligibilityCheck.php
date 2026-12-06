@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Subscription\Check;
+namespace App\Service\Check;
 
 use App\Entity\Subscription;
-use App\Subscription\Check\Eligibility\EligibilityRule;
+use App\Service\Check\Eligibility\EligibilityRule;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 

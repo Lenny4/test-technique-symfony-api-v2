@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Subscription;
+namespace App\Service;
 
 use App\Entity\Subscription;
 use App\Enum\SubscriptionStatus;
 use App\Exception\ChecksFailedException;
 use App\Exception\InvalidTransitionException;
 use App\Message\SubscriptionStatusChanged;
-use App\Subscription\Check\SubscriptionChecks;
+use App\Service\Check\SubscriptionChecks;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Messenger\MessageBusInterface;

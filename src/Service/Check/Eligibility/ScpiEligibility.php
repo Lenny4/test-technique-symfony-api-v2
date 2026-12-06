@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Subscription\Check\Eligibility;
+namespace App\Service\Check\Eligibility;
 
 use App\Entity\Subscription;
 use App\Enum\ProductType;
-use App\Subscription\Check\CheckFailure;
+use App\Service\Check\CheckFailure;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 
 #[AsTaggedItem(ProductType::Scpi->value)]
