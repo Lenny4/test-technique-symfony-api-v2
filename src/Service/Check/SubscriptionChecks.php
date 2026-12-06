@@ -21,8 +21,8 @@ final readonly class SubscriptionChecks
     /** @throws ChecksFailedException */
     public function assertPass(Subscription $subscription, \DateTimeImmutable $at): void
     {
-        // Les règles métier parlent de jours (majorité, périodes) : ce sont ceux du calendrier français.
-        $validationDate = $at->setTimezone(new \DateTimeZone('Europe/Paris'));
+        // Les règles métier parlent de jours (majorité, périodes) : ce sont des jours UTC.
+        $validationDate = $at->setTimezone(new \DateTimeZone('UTC'));
 
         $failures = [];
         foreach ($this->checks as $check) {

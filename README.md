@@ -122,7 +122,7 @@ Mesuré en dev, pour trois validations du même investisseur : 1,03 s, puis 0,02
 
 - **« Date du dernier changement de statut »** vaut `null` tant que la souscription n'a pas changé de statut.
 - **Emails** mis en minuscules : `A@x.fr` et `a@x.fr` sont le même investisseur.
-- **Jours calendaires** (majorité, période du Girardin) à l'heure de Paris. Les 30 jours d'archivage sont des durées de 24 h, comparées à la seconde.
+- **Toutes les dates sont en UTC**, y compris les jours calendaires (majorité, période du Girardin) : ils changent à 1 h ou 2 h du matin, heure de Paris. Les 30 jours d'archivage sont des durées de 24 h, comparées à la seconde.
 - **L'archivage est calculé à la lecture**, rien n'est supprimé en base.
 - **Filtre invalide** (`?status=INCONNU`) : 422 plutôt que d'être ignoré. `?product=` accepte un id ou un IRI.
 - **Contrôles en échec** : même format que les autres 422, dans `violations` (`code`, `message`). Codes : `kyc_outdated`, `collection_cap_exceeded`, `eligibility_scpi_adult`, `eligibility_fcpi_multiple`, `max_amount`, `duplicate_subscription`, `eligibility_girardin_period`.

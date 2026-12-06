@@ -48,7 +48,7 @@ final class ValidationChecksTest extends ApiTestCase
     {
         yield '18 ans aujourd\'hui' => ['2026-06-15 10:00 UTC', '2008-06-15', []];
         yield '18 ans demain' => ['2026-06-15 10:00 UTC', '2008-06-16', ['eligibility_scpi_adult']];
-        yield '18 ans demain en UTC, mais déjà aujourd\'hui à Paris' => ['2026-06-15 22:30 UTC', '2008-06-16', []];
+        yield '18 ans à Paris, mais pas encore en UTC' => ['2026-06-16 00:30 Europe/Paris', '2008-06-16', ['eligibility_scpi_adult']];
     }
 
     #[DataProvider('fcpiAmounts')]
@@ -173,13 +173,14 @@ final class ValidationChecksTest extends ApiTestCase
     {
         $closed = ['eligibility_girardin_period'];
 
-        // Heure de Paris : à l'extérieur puis à l'intérieur de chaque borne, à une seconde près.
-        yield '31 août 23:59:59' => ['2026-08-31 23:59:59 Europe/Paris', $closed];
-        yield '1er septembre 00:00:00' => ['2026-09-01 00:00:00 Europe/Paris', []];
-        yield '15 décembre 23:59:59' => ['2026-12-15 23:59:59 Europe/Paris', []];
-        yield '16 décembre 00:00:00' => ['2026-12-16 00:00:00 Europe/Paris', $closed];
-        yield 'autre année' => ['2031-10-10 12:00:00 Europe/Paris', []];
-        yield 'janvier' => ['2027-01-10 12:00:00 Europe/Paris', $closed];
+        // En UTC : à l'extérieur puis à l'intérieur de chaque borne, à une seconde près.
+        yield '31 août 23:59:59' => ['2026-08-31 23:59:59 UTC', $closed];
+        yield '1er septembre 00:00:00' => ['2026-09-01 00:00:00 UTC', []];
+        yield '15 décembre 23:59:59' => ['2026-12-15 23:59:59 UTC', []];
+        yield '16 décembre 00:00:00' => ['2026-12-16 00:00:00 UTC', $closed];
+        yield '1er septembre à Paris, encore le 31 août en UTC' => ['2026-09-01 00:00:00 Europe/Paris', $closed];
+        yield 'autre année' => ['2031-10-10 12:00:00 UTC', []];
+        yield 'janvier' => ['2027-01-10 12:00:00 UTC', $closed];
     }
 
     public function testOldAndNewChecksAreListedTogether(): void
