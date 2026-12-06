@@ -60,12 +60,14 @@ final class SubscriptionLifecycleTest extends ApiTestCase
         self::assertSame('validate' === $first ? 150_000 : 0, $this->totalCollected($subscription));
     }
 
-    public static function forbiddenTransitions(): iterable
+    public static function forbiddenTransitions(): array
     {
-        yield 'valider deux fois' => ['validate', 'validate'];
-        yield 'rejeter une validée' => ['validate', 'reject'];
-        yield 'valider une rejetée' => ['reject', 'validate'];
-        yield 'rejeter deux fois' => ['reject', 'reject'];
+        return [
+            'valider deux fois' => ['validate', 'validate'],
+            'rejeter une validée' => ['validate', 'reject'],
+            'valider une rejetée' => ['reject', 'validate'],
+            'rejeter deux fois' => ['reject', 'reject'],
+        ];
     }
 
     /** Valider ou rejeter une souscription inconnue répond 404. */
@@ -77,10 +79,12 @@ final class SubscriptionLifecycleTest extends ApiTestCase
         self::assertResponseStatusCodeSame(404);
     }
 
-    public static function transitions(): iterable
+    public static function transitions(): array
     {
-        yield ['validate'];
-        yield ['reject'];
+        return [
+            ['validate'],
+            ['reject'],
+        ];
     }
 
     /** Si une autre requête modifie le produit entre-temps, l'écriture est refusée au lieu d'écraser le total. */

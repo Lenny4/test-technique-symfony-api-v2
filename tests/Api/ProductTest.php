@@ -43,14 +43,16 @@ final class ProductTest extends ApiTestCase
         self::assertSame([$field], self::violationPaths($response));
     }
 
-    public static function invalidFields(): iterable
+    public static function invalidFields(): array
     {
-        yield 'nom vide' => ['name', ''];
-        yield 'nom fait d\'espaces' => ['name', '   '];
-        yield 'type inconnu' => ['type', 'LIVRET_A'];
-        yield 'minimum négatif' => ['minimumAmount', -1];
-        yield 'montant décimal' => ['minimumAmount', 10.5];
-        yield 'plafond nul' => ['collectionCap', 0];
+        return [
+            'nom vide' => ['name', ''],
+            'nom fait d\'espaces' => ['name', '   '],
+            'type inconnu' => ['type', 'LIVRET_A'],
+            'minimum négatif' => ['minimumAmount', -1],
+            'montant décimal' => ['minimumAmount', 10.5],
+            'plafond nul' => ['collectionCap', 0],
+        ];
     }
 
     /** Un produit vide donne un 422 qui liste tous les champs manquants, pas seulement le premier. */

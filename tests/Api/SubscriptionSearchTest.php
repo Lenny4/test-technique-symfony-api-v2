@@ -46,26 +46,28 @@ final class SubscriptionSearchTest extends ApiTestCase
         self::assertSame(\count($expected), $response['totalItems']);
     }
 
-    public static function searches(): iterable
+    public static function searches(): array
     {
-        yield 'sans filtre, la plus récente d\'abord' => ['', ['paul-epargne', 'helene-pierre', 'helene-epargne']];
-        yield 'tri croissant' => ['order[createdAt]=asc', ['helene-epargne', 'helene-pierre', 'paul-epargne']];
-        yield 'tri décroissant' => ['order[createdAt]=desc', ['paul-epargne', 'helene-pierre', 'helene-epargne']];
-        yield 'statut' => ['status=PENDING', ['paul-epargne', 'helene-pierre']];
-        yield 'produit par id' => ['product={epargne}', ['paul-epargne', 'helene-epargne']];
-        yield 'produit par IRI' => ['product=/api/products/{epargne}', ['paul-epargne', 'helene-epargne']];
-        yield 'produit inconnu' => ['product=999', []];
-        yield 'q sans accent' => ['q=helene', ['helene-pierre', 'helene-epargne']];
-        yield 'q en majuscules accentuées' => ['q=HÉLÈNE', ['helene-pierre', 'helene-epargne']];
-        yield 'q accentué là où la base ne l\'est pas' => ['q=dùrand', ['helene-pierre', 'helene-epargne']];
-        yield 'q sur l\'email' => ['q=PAUL_N@', ['paul-epargne']];
-        yield 'q sur le produit' => ['q=epargne', ['paul-epargne', 'helene-epargne']];
-        yield 'q sans résultat' => ['q=inconnu', []];
-        yield 'q vide' => ['q=', ['paul-epargne', 'helene-pierre', 'helene-epargne']];
-        yield 'q avec % littéral' => ['q=%25', ['helene-pierre']];
-        yield 'q avec _ littéral' => ['q=_', ['paul-epargne']];
-        yield 'q et statut' => ['q=helene&status=PENDING', ['helene-pierre']];
-        yield 'q, statut, produit et tri' => ['q=e&status=PENDING&product={epargne}&order[createdAt]=asc', ['paul-epargne']];
+        return [
+            'sans filtre, la plus récente d\'abord' => ['', ['paul-epargne', 'helene-pierre', 'helene-epargne']],
+            'tri croissant' => ['order[createdAt]=asc', ['helene-epargne', 'helene-pierre', 'paul-epargne']],
+            'tri décroissant' => ['order[createdAt]=desc', ['paul-epargne', 'helene-pierre', 'helene-epargne']],
+            'statut' => ['status=PENDING', ['paul-epargne', 'helene-pierre']],
+            'produit par id' => ['product={epargne}', ['paul-epargne', 'helene-epargne']],
+            'produit par IRI' => ['product=/api/products/{epargne}', ['paul-epargne', 'helene-epargne']],
+            'produit inconnu' => ['product=999', []],
+            'q sans accent' => ['q=helene', ['helene-pierre', 'helene-epargne']],
+            'q en majuscules accentuées' => ['q=HÉLÈNE', ['helene-pierre', 'helene-epargne']],
+            'q accentué là où la base ne l\'est pas' => ['q=dùrand', ['helene-pierre', 'helene-epargne']],
+            'q sur l\'email' => ['q=PAUL_N@', ['paul-epargne']],
+            'q sur le produit' => ['q=epargne', ['paul-epargne', 'helene-epargne']],
+            'q sans résultat' => ['q=inconnu', []],
+            'q vide' => ['q=', ['paul-epargne', 'helene-pierre', 'helene-epargne']],
+            'q avec % littéral' => ['q=%25', ['helene-pierre']],
+            'q avec _ littéral' => ['q=_', ['paul-epargne']],
+            'q et statut' => ['q=helene&status=PENDING', ['helene-pierre']],
+            'q, statut, produit et tri' => ['q=e&status=PENDING&product={epargne}&order[createdAt]=asc', ['paul-epargne']],
+        ];
     }
 
     /** La recherche fonctionne avec la pagination : bon total, bonne deuxième page. */
@@ -90,13 +92,15 @@ final class SubscriptionSearchTest extends ApiTestCase
         self::assertResponseStatusCodeSame(422);
     }
 
-    public static function invalidQueries(): iterable
+    public static function invalidQueries(): array
     {
-        yield 'statut inconnu' => ['status=ARCHIVED'];
-        yield 'produit vide' => ['product='];
-        yield 'produit illisible' => ['product=abc'];
-        yield 'produit hors limite' => ['product=99999999999999999999'];
-        yield 'sens de tri inconnu' => ['order[createdAt]=hasard'];
+        return [
+            'statut inconnu' => ['status=ARCHIVED'],
+            'produit vide' => ['product='],
+            'produit illisible' => ['product=abc'],
+            'produit hors limite' => ['product=99999999999999999999'],
+            'sens de tri inconnu' => ['order[createdAt]=hasard'],
+        ];
     }
 
     /** Tous les paramètres de la liste apparaissent dans la documentation de l'API. */

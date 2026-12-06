@@ -28,10 +28,12 @@ final class ValidationChecksTest extends ApiTestCase
         self::assertSame($expected, $this->validate($second));
     }
 
-    public static function caps(): iterable
+    public static function caps(): array
     {
-        yield 'atteint exactement' => [350_000, []];
-        yield 'dépassé d\'un centime' => [349_999, ['collection_cap_exceeded']];
+        return [
+            'atteint exactement' => [350_000, []],
+            'dépassé d\'un centime' => [349_999, ['collection_cap_exceeded']],
+        ];
     }
 
     /** Une SCPI exige 18 ans révolus à la date de validation, en UTC. */
@@ -47,11 +49,13 @@ final class ValidationChecksTest extends ApiTestCase
         self::assertSame($expected, $this->validate($subscription));
     }
 
-    public static function birthDates(): iterable
+    public static function birthDates(): array
     {
-        yield '18 ans aujourd\'hui' => ['2026-06-15 10:00 UTC', '2008-06-15', []];
-        yield '18 ans demain' => ['2026-06-15 10:00 UTC', '2008-06-16', ['eligibility_scpi_adult']];
-        yield '18 ans à Paris, mais pas encore en UTC' => ['2026-06-16 00:30 Europe/Paris', '2008-06-16', ['eligibility_scpi_adult']];
+        return [
+            '18 ans aujourd\'hui' => ['2026-06-15 10:00 UTC', '2008-06-15', []],
+            '18 ans demain' => ['2026-06-15 10:00 UTC', '2008-06-16', ['eligibility_scpi_adult']],
+            '18 ans à Paris, mais pas encore en UTC' => ['2026-06-16 00:30 Europe/Paris', '2008-06-16', ['eligibility_scpi_adult']],
+        ];
     }
 
     /** Un FCPI exige un montant multiple de 100 €. */
@@ -63,11 +67,13 @@ final class ValidationChecksTest extends ApiTestCase
         self::assertSame($expected, $this->validate($subscription));
     }
 
-    public static function fcpiAmounts(): iterable
+    public static function fcpiAmounts(): array
     {
-        yield '1 500 €' => [150_000, []];
-        yield '1 550 €' => [155_000, ['eligibility_fcpi_multiple']];
-        yield '1 500,01 €' => [150_001, ['eligibility_fcpi_multiple']];
+        return [
+            '1 500 €' => [150_000, []],
+            '1 550 €' => [155_000, ['eligibility_fcpi_multiple']],
+            '1 500,01 €' => [150_001, ['eligibility_fcpi_multiple']],
+        ];
     }
 
     /** Une assurance-vie n'est soumise ni à la règle d'âge de la SCPI ni à celle de montant du FCPI. */
@@ -90,11 +96,14 @@ final class ValidationChecksTest extends ApiTestCase
         $this->validate($this->createSubscription($this->createProduct(type: $type)));
     }
 
-    public static function productTypes(): iterable
+    public static function productTypes(): array
     {
+        $cases = [];
         foreach (ProductType::cases() as $type) {
-            yield $type->value => [$type];
+            $cases[$type->value] = [$type];
         }
+
+        return $cases;
     }
 
     /** La réponse liste tous les contrôles en échec, et rien ne change : statut, total, messages. */
@@ -133,10 +142,12 @@ final class ValidationChecksTest extends ApiTestCase
         self::assertSame($expected, $this->validate($this->createSubscription(amount: $amount)));
     }
 
-    public static function maxAmounts(): iterable
+    public static function maxAmounts(): array
     {
-        yield '100 000 € exactement' => [10_000_000, []];
-        yield 'un centime de plus' => [10_000_001, ['max_amount']];
+        return [
+            '100 000 € exactement' => [10_000_000, []],
+            'un centime de plus' => [10_000_001, ['max_amount']],
+        ];
     }
 
     /** Un investisseur ne peut pas avoir deux souscriptions validées sur le même produit. */
@@ -179,18 +190,20 @@ final class ValidationChecksTest extends ApiTestCase
         self::assertSame($expected, $this->validate($subscription));
     }
 
-    public static function girardinDates(): iterable
+    public static function girardinDates(): array
     {
         $closed = ['eligibility_girardin_period'];
 
-        // En UTC : à l'extérieur puis à l'intérieur de chaque borne, à une seconde près.
-        yield '31 août 23:59:59' => ['2026-08-31 23:59:59 UTC', $closed];
-        yield '1er septembre 00:00:00' => ['2026-09-01 00:00:00 UTC', []];
-        yield '15 décembre 23:59:59' => ['2026-12-15 23:59:59 UTC', []];
-        yield '16 décembre 00:00:00' => ['2026-12-16 00:00:00 UTC', $closed];
-        yield '1er septembre à Paris, encore le 31 août en UTC' => ['2026-09-01 00:00:00 Europe/Paris', $closed];
-        yield 'autre année' => ['2031-10-10 12:00:00 UTC', []];
-        yield 'janvier' => ['2027-01-10 12:00:00 UTC', $closed];
+        return [
+            // En UTC : à l'extérieur puis à l'intérieur de chaque borne, à une seconde près.
+            '31 août 23:59:59' => ['2026-08-31 23:59:59 UTC', $closed],
+            '1er septembre 00:00:00' => ['2026-09-01 00:00:00 UTC', []],
+            '15 décembre 23:59:59' => ['2026-12-15 23:59:59 UTC', []],
+            '16 décembre 00:00:00' => ['2026-12-16 00:00:00 UTC', $closed],
+            '1er septembre à Paris, encore le 31 août en UTC' => ['2026-09-01 00:00:00 Europe/Paris', $closed],
+            'autre année' => ['2031-10-10 12:00:00 UTC', []],
+            'janvier' => ['2027-01-10 12:00:00 UTC', $closed],
+        ];
     }
 
     /** Les contrôles d'origine et les nouvelles exigences sont listés dans la même réponse. */

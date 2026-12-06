@@ -32,12 +32,14 @@ final class InvestorTest extends ApiTestCase
         self::assertSame([$field], self::violationPaths($response));
     }
 
-    public static function invalidFields(): iterable
+    public static function invalidFields(): array
     {
-        yield 'nom vide' => ['name', ''];
-        yield 'email invalide' => ['email', 'pas-un-email'];
-        yield 'date illisible' => ['birthDate', 'hier'];
-        yield 'naissance dans le futur' => ['birthDate', '2999-01-01'];
+        return [
+            'nom vide' => ['name', ''],
+            'email invalide' => ['email', 'pas-un-email'],
+            'date illisible' => ['birthDate', 'hier'],
+            'naissance dans le futur' => ['birthDate', '2999-01-01'],
+        ];
     }
 
     /** Un email déjà pris est refusé, même écrit avec d'autres majuscules. */
@@ -51,9 +53,11 @@ final class InvestorTest extends ApiTestCase
         self::assertSame(['email'], self::violationPaths($response));
     }
 
-    public static function duplicateEmails(): iterable
+    public static function duplicateEmails(): array
     {
-        yield 'identique' => ['helene@example.com'];
-        yield 'casse différente' => ['Helene@Example.com'];
+        return [
+            'identique' => ['helene@example.com'],
+            'casse différente' => ['Helene@Example.com'],
+        ];
     }
 }

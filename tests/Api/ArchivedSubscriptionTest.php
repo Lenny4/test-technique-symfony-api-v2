@@ -45,12 +45,14 @@ final class ArchivedSubscriptionTest extends ApiTestCase
         self::assertSame([], $response['member']);
     }
 
-    public static function filters(): iterable
+    public static function filters(): array
     {
-        yield 'sans filtre' => [''];
-        yield 'statut REJECTED' => ['status=REJECTED'];
-        yield 'recherche' => ['q=jean'];
-        yield 'les deux' => ['status=REJECTED&q=jean'];
+        return [
+            'sans filtre' => [''],
+            'statut REJECTED' => ['status=REJECTED'],
+            'recherche' => ['q=jean'],
+            'les deux' => ['status=REJECTED&q=jean'],
+        ];
     }
 
     /** Toute requête qui vise une souscription archivée répond 404. */
@@ -64,11 +66,13 @@ final class ArchivedSubscriptionTest extends ApiTestCase
         self::assertResponseStatusCodeSame(404);
     }
 
-    public static function requests(): iterable
+    public static function requests(): array
     {
-        yield 'détail' => ['GET', ''];
-        yield 'validation' => ['POST', '/validate'];
-        yield 'rejet' => ['POST', '/reject'];
+        return [
+            'détail' => ['GET', ''],
+            'validation' => ['POST', '/validate'],
+            'rejet' => ['POST', '/reject'],
+        ];
     }
 
     /** Une souscription validée n'est jamais archivée, même des années après. */

@@ -63,13 +63,15 @@ final class SubscriptionTest extends ApiTestCase
         self::assertSame(['amount'], self::violationPaths($response));
     }
 
-    public static function invalidAmounts(): iterable
+    public static function invalidAmounts(): array
     {
-        yield 'un centime sous le minimum' => [99_999];
-        yield 'nul' => [0];
-        yield 'négatif' => [-100];
-        yield 'absent' => [null];
-        yield 'texte' => ['beaucoup'];
+        return [
+            'un centime sous le minimum' => [99_999],
+            'nul' => [0],
+            'négatif' => [-100],
+            'absent' => [null],
+            'texte' => ['beaucoup'],
+        ];
     }
 
     /** Un montant égal au minimum du produit est accepté. */
