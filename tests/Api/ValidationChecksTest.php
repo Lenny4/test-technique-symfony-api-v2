@@ -80,10 +80,8 @@ final class ValidationChecksTest extends ApiTestCase
     #[DataProvider('productTypes')]
     public function testEveryProductTypeHasAnEligibilityRule(ProductType $type): void
     {
-        // Sans règle pour ce type, la validation échouerait en 500.
+        // Sans règle pour ce type, la validation échouerait en 500 : validate() n'accepte que 200 ou 422.
         $this->validate($this->createSubscription($this->createProduct(type: $type)));
-
-        self::assertContains($this->client->getResponse()->getStatusCode(), [200, 422]);
     }
 
     public static function productTypes(): iterable
