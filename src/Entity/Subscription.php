@@ -2,11 +2,15 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Doctrine\Orm\Filter\ExactFilter;
+use ApiPlatform\Doctrine\Orm\Filter\SortFilter;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\QueryParameter;
 use ApiPlatform\OpenApi\Model as OpenApi;
+use App\Doctrine\SubscriptionSearchFilter;
 use App\Dto\SubscriptionInput;
 use App\Exception\InvalidTransitionException;
 use App\State\CreateSubscriptionProcessor;
@@ -16,11 +20,41 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\ORM\OptimisticLockException;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity]
 #[ApiResource(
     operations: [
-        new GetCollection(),
+        new GetCollection(parameters: [
+            'status' => new QueryParameter(
+                filter: new ExactFilter(),
+                property: 'status',
+                schema: ['type' => 'string', 'enum' => ['PENDING', 'VALIDATED', 'REJECTED']],
+                description: 'Statut de la souscription.',
+                castToArray: false,
+            ),
+            'product' => new QueryParameter(
+                filter: new ExactFilter(),
+                property: 'product',
+                schema: ['type' => 'string'],
+                description: 'Identifiant du produit (12) ou son IRI (/api/products/12).',
+                castToArray: false,
+                castToNativeType: true,
+                castFn: [self::class, 'productIdFromQuery'],
+                constraints: [new Assert\NotBlank(allowNull: true), new Assert\Regex('/^\d{1,9}$/', message: 'Identifiant de produit invalide.')],
+            ),
+            'order[createdAt]' => new QueryParameter(
+                filter: new SortFilter(),
+                property: 'createdAt',
+                description: 'Tri par date de création.',
+            ),
+            'q' => new QueryParameter(
+                filter: new SubscriptionSearchFilter(),
+                schema: ['type' => 'string'],
+                description: 'Recherche dans le nom et l\'email de l\'investisseur et le nom du produit, sans tenir compte des majuscules ni des accents.',
+                castToArray: false,
+            ),
+        ]),
         new Post(input: SubscriptionInput::class, processor: CreateSubscriptionProcessor::class),
         new Get(),
         new Post(
@@ -147,6 +181,12 @@ class Subscription
     public function reject(\DateTimeImmutable $at): void
     {
         $this->changeStatus(SubscriptionStatus::Rejected, $at);
+    }
+
+    /** Accepte « 12 » comme « /api/products/12 ». */
+    public static function productIdFromQuery(mixed $value): mixed
+    {
+        return \is_string($value) ? preg_replace('#^/api/products/#', '', $value) : $value;
     }
 
     private function changeStatus(SubscriptionStatus $next, \DateTimeImmutable $at): void
