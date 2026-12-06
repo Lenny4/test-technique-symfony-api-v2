@@ -3,7 +3,6 @@
 namespace App\Doctrine;
 
 use ApiPlatform\Doctrine\Orm\Filter\FilterInterface;
-use ApiPlatform\Doctrine\Orm\Util\QueryBuilderHelper;
 use ApiPlatform\Doctrine\Orm\Util\QueryNameGeneratorInterface;
 use ApiPlatform\Metadata\BackwardCompatibleFilterDescriptionTrait;
 use ApiPlatform\Metadata\Operation;
@@ -25,8 +24,8 @@ final class SubscriptionSearchFilter implements FilterInterface
         }
 
         $root = $queryBuilder->getRootAliases()[0];
-        $investor = QueryBuilderHelper::addJoinOnce($queryBuilder, $queryNameGenerator, $root, 'investor');
-        $product = QueryBuilderHelper::addJoinOnce($queryBuilder, $queryNameGenerator, $root, 'product');
+        $investor = $queryNameGenerator->generateJoinAlias('investor');
+        $product = $queryNameGenerator->generateJoinAlias('product');
         $parameter = $queryNameGenerator->generateParameterName('q');
 
         $matches = array_map(
@@ -36,6 +35,8 @@ final class SubscriptionSearchFilter implements FilterInterface
 
         // Un seul andWhere contenant les OR : la recherche ne court-circuite pas les autres filtres.
         $queryBuilder
+            ->join("$root.investor", $investor)
+            ->join("$root.product", $product)
             ->andWhere($queryBuilder->expr()->orX(...$matches))
             // « % » et « _ » saisis par l'utilisateur sont cherchés tels quels.
             ->setParameter($parameter, '%'.addcslashes($search, '\\%_').'%');
