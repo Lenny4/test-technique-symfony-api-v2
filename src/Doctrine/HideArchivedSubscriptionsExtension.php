@@ -47,9 +47,14 @@ final readonly class HideArchivedSubscriptionsExtension implements QueryCollecti
         // En UTC, 30 jours font toujours 30 × 24 h, changement d'heure ou non.
         $thirtyDaysAgo = $this->clock->now()->setTimezone(new \DateTimeZone('UTC'))->modify('-'.self::ARCHIVE_AFTER);
 
+        $expr = $queryBuilder->expr();
+
         // Inégalité stricte : rejetée il y a exactement 30 jours, elle est encore visible.
         $queryBuilder
-            ->andWhere("NOT ($root.status = :$rejected AND $root.statusChangedAt < :$threshold)")
+            ->andWhere($expr->not($expr->andX(
+                $expr->eq("$root.status", ":$rejected"),
+                $expr->lt("$root.statusChangedAt", ":$threshold"),
+            )))
             ->setParameter($rejected, SubscriptionStatus::Rejected)
             ->setParameter($threshold, $thirtyDaysAgo, Types::DATETIMETZ_IMMUTABLE);
     }
