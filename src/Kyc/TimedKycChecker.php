@@ -9,7 +9,7 @@ use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
  * Journalise la durée de chaque appel réel au prestataire, réussi ou non.
  * Placé sous le cache (priorité plus haute = plus près du service décoré) : une réponse en cache n'est pas mesurée.
  */
-#[AsDecorator(KycCheckerInterface::class, priority: 20)]
+#[AsDecorator(RemoteKycChecker::class, priority: 20)]
 final readonly class TimedKycChecker implements KycCheckerInterface
 {
     public function __construct(

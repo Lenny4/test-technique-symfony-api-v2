@@ -2,6 +2,7 @@
 
 namespace App\Kyc;
 
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Cache\CacheInterface;
@@ -11,7 +12,8 @@ use Symfony\Contracts\Cache\ItemInterface;
  * Réutilise pendant une heure la réponse KYC d'un investisseur, positive ou négative.
  * Une exception du prestataire n'est pas une réponse : elle n'est jamais mise en cache.
  */
-#[AsDecorator(KycCheckerInterface::class, priority: 10)]
+#[AsAlias(KycCheckerInterface::class)]
+#[AsDecorator(RemoteKycChecker::class, priority: 10)]
 final readonly class CachedKycChecker implements KycCheckerInterface
 {
     /** Durée acceptée par la Conformité. */

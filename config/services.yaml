@@ -10,14 +10,8 @@ services:
         exclude:
             - '../src/DependencyInjection/'
             - '../src/Entity/'
-            - '../src/Dto/'
-            - '../src/Exception/'
-            - '../src/Message/'
             - '../src/Kernel.php'
 
     App\Kyc\RemoteKycChecker:
         arguments:
             $latencyMs: '%env(int:KYC_LATENCY_MS)%'
-
-    # Trois classes implémentent l'interface : on nomme la vraie, les deux autres la décorent (#[AsDecorator]).
-    App\Kyc\KycCheckerInterface: '@App\Kyc\RemoteKycChecker'
