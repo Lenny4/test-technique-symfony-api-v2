@@ -3,7 +3,7 @@
 namespace App\Tests\MessageHandler;
 
 use App\Entity\SubscriptionHistory;
-use App\Entity\SubscriptionStatus;
+use App\Enum\SubscriptionStatus;
 use App\Message\SubscriptionStatusChanged;
 use App\MessageHandler\RecordSubscriptionHistory;
 use App\Tests\Api\ApiTestCase;

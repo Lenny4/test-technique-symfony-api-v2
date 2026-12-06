@@ -2,7 +2,7 @@
 
 namespace App\Tests\Unit;
 
-use App\Entity\SubscriptionStatus as Status;
+use App\Enum\SubscriptionStatus as Status;
 use PHPUnit\Framework\TestCase;
 
 final class SubscriptionStatusTest extends TestCase

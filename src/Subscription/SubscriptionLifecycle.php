@@ -3,7 +3,7 @@
 namespace App\Subscription;
 
 use App\Entity\Subscription;
-use App\Entity\SubscriptionStatus;
+use App\Enum\SubscriptionStatus;
 use App\Exception\ChecksFailedException;
 use App\Exception\InvalidTransitionException;
 use App\Message\SubscriptionStatusChanged;

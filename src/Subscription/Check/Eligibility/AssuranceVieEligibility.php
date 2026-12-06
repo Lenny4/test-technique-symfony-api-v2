@@ -2,8 +2,8 @@
 
 namespace App\Subscription\Check\Eligibility;
 
-use App\Entity\ProductType;
 use App\Entity\Subscription;
+use App\Enum\ProductType;
 use App\Subscription\Check\CheckFailure;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 

@@ -12,6 +12,7 @@ use ApiPlatform\Metadata\QueryParameter;
 use ApiPlatform\OpenApi\Model as OpenApi;
 use App\Doctrine\SubscriptionSearchFilter;
 use App\Dto\SubscriptionInputDto;
+use App\Enum\SubscriptionStatus;
 use App\Exception\InvalidTransitionException;
 use App\State\CreateSubscriptionProcessor;
 use App\State\RejectSubscriptionProcessor;

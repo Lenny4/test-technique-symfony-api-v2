@@ -3,7 +3,7 @@
 namespace App\Subscription\Check;
 
 use App\Entity\Subscription;
-use App\Entity\SubscriptionStatus;
+use App\Enum\SubscriptionStatus;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**

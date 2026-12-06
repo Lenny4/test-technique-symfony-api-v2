@@ -4,8 +4,8 @@ namespace App\Tests\Api;
 
 use App\Entity\Investor;
 use App\Entity\Product;
-use App\Entity\ProductType;
 use App\Entity\Subscription;
+use App\Enum\ProductType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;

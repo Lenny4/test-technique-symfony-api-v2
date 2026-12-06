@@ -3,7 +3,7 @@
 namespace App\Tests\Api;
 
 use App\Entity\Subscription;
-use App\Entity\SubscriptionStatus;
+use App\Enum\SubscriptionStatus;
 use App\Message\SubscriptionStatusChanged;
 use Doctrine\ORM\OptimisticLockException;
 use PHPUnit\Framework\Attributes\DataProvider;

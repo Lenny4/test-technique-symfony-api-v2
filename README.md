@@ -50,7 +50,8 @@ PostgreSQL écoute sur le port **5433** de votre machine (et non 5432), pour ne 
 
 ```
 src/
-  Entity/          entités, statuts et règles du domaine
+  Entity/          entités et règles du domaine
+  Enum/            types de produit, statuts et transitions permises
   Dto/ State/      entrées et processors API Platform
   Subscription/    cycle de vie et contrôles avant validation
   Doctrine/        recherche et archivage
@@ -91,7 +92,7 @@ Les commandes de lancement n'ont pas changé. Pour consommer les messages : `mak
 
 | Sujet | Fichiers |
 |---|---|
-| Règles de transition | `Entity/Subscription.php`, `Entity/SubscriptionStatus.php` |
+| Règles de transition | `Entity/Subscription.php`, `Enum/SubscriptionStatus.php` |
 | Orchestration (contrôles, enregistrement, message) | `Subscription/SubscriptionLifecycle.php` |
 | Historique | `MessageHandler/RecordSubscriptionHistory.php` |
 | Recherche et archivage | `Doctrine/` |

@@ -2,7 +2,7 @@
 
 namespace App\Message;
 
-use App\Entity\SubscriptionStatus;
+use App\Enum\SubscriptionStatus;
 
 final readonly class SubscriptionStatusChanged
 {

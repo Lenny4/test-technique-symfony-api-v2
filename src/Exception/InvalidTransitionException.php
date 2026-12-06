@@ -2,7 +2,7 @@
 
 namespace App\Exception;
 
-use App\Entity\SubscriptionStatus;
+use App\Enum\SubscriptionStatus;
 
 final class InvalidTransitionException extends \DomainException
 {

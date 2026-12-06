@@ -2,8 +2,8 @@
 
 namespace App\Tests\Api;
 
-use App\Entity\ProductType;
 use App\Entity\Subscription;
+use App\Enum\ProductType;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 final class ValidationChecksTest extends ApiTestCase
