@@ -2,11 +2,11 @@
 
 namespace App\Tests\Unit;
 
+use App\Dto\CheckFailureDto;
 use App\Entity\Investor;
 use App\Entity\Product;
 use App\Entity\Subscription;
 use App\Exception\ChecksFailedException;
-use App\Service\Check\CheckFailure;
 use App\Service\Check\SubscriptionCheck;
 use App\Service\Check\SubscriptionChecks;
 use App\Service\SubscriptionLifecycle;
@@ -21,7 +21,7 @@ final class SubscriptionLifecycleTest extends TestCase
     public function testRefusedValidationIsLoggedWithItsCodes(): void
     {
         $check = $this->createStub(SubscriptionCheck::class);
-        $check->method('check')->willReturn(new CheckFailure('max_amount', 'Montant trop élevé.'));
+        $check->method('check')->willReturn(new CheckFailureDto('max_amount', 'Montant trop élevé.'));
 
         $logger = $this->createMock(LoggerInterface::class);
         // Ni email ni nom : seulement l'id et les codes.

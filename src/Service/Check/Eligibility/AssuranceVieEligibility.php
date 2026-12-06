@@ -2,9 +2,9 @@
 
 namespace App\Service\Check\Eligibility;
 
+use App\Dto\CheckFailureDto;
 use App\Entity\Subscription;
 use App\Enum\ProductType;
-use App\Service\Check\CheckFailure;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 
 /**
@@ -13,7 +13,7 @@ use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 #[AsTaggedItem(ProductType::AssuranceVie->value)]
 final class AssuranceVieEligibility implements EligibilityRule
 {
-    public function check(Subscription $subscription, \DateTimeImmutable $validationDate): ?CheckFailure
+    public function check(Subscription $subscription, \DateTimeImmutable $validationDate): ?CheckFailureDto
     {
         return null;
     }

@@ -2,8 +2,8 @@
 
 namespace App\Service\Check\Eligibility;
 
+use App\Dto\CheckFailureDto;
 use App\Entity\Subscription;
-use App\Service\Check\CheckFailure;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 /**
@@ -12,6 +12,6 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 #[AutoconfigureTag]
 interface EligibilityRule
 {
-    /** @return CheckFailure|null null si la souscription est éligible */
-    public function check(Subscription $subscription, \DateTimeImmutable $validationDate): ?CheckFailure;
+    /** @return CheckFailureDto|null null si la souscription est éligible */
+    public function check(Subscription $subscription, \DateTimeImmutable $validationDate): ?CheckFailureDto;
 }

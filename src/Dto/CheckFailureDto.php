@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Service\Check;
+namespace App\Dto;
 
 /**
  * Un contrôle en échec. Le code est stable (les clients peuvent s'appuyer dessus), le message peut changer.
  */
-final readonly class CheckFailure
+final readonly class CheckFailureDto
 {
     public function __construct(
         public string $code,

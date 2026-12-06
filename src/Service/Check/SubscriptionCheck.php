@@ -2,6 +2,7 @@
 
 namespace App\Service\Check;
 
+use App\Dto\CheckFailureDto;
 use App\Entity\Subscription;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
@@ -11,6 +12,6 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 #[AutoconfigureTag]
 interface SubscriptionCheck
 {
-    /** @return CheckFailure|null null si le contrôle passe */
-    public function check(Subscription $subscription, \DateTimeImmutable $validationDate): ?CheckFailure;
+    /** @return CheckFailureDto|null null si le contrôle passe */
+    public function check(Subscription $subscription, \DateTimeImmutable $validationDate): ?CheckFailureDto;
 }

@@ -2,6 +2,7 @@
 
 namespace App\Service\Check;
 
+use App\Dto\CheckFailureDto;
 use App\Entity\Subscription;
 use App\Enum\SubscriptionStatus;
 use Doctrine\ORM\EntityManagerInterface;
@@ -15,7 +16,7 @@ final readonly class DuplicateSubscriptionCheck implements SubscriptionCheck
     {
     }
 
-    public function check(Subscription $subscription, \DateTimeImmutable $validationDate): ?CheckFailure
+    public function check(Subscription $subscription, \DateTimeImmutable $validationDate): ?CheckFailureDto
     {
         $alreadyValidated = $this->entityManager->getRepository(Subscription::class)->count([
             'investor' => $subscription->getInvestor(),
@@ -25,6 +26,6 @@ final readonly class DuplicateSubscriptionCheck implements SubscriptionCheck
 
         return 0 === $alreadyValidated
             ? null
-            : new CheckFailure('duplicate_subscription', 'L\'investisseur a déjà une souscription validée sur ce produit.');
+            : new CheckFailureDto('duplicate_subscription', 'L\'investisseur a déjà une souscription validée sur ce produit.');
     }
 }
