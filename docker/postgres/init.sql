@@ -1,0 +1,4 @@
+\c template1
+CREATE EXTENSION IF NOT EXISTS unaccent;
+\c app
+CREATE EXTENSION IF NOT EXISTS unaccent;

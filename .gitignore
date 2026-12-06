@@ -1,0 +1,10 @@
+/.env.local
+/.env.*.local
+/var/
+/vendor/
+/.phpunit.cache/
+/.idea/
+/.vscode/
+.DS_Store
+/public/bundles/
+/config/reference.php

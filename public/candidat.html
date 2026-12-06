@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test technique – Comment l'aborder</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5b6478; --line:#e3e6ee; --bg:#f7f8fb; --card:#fff; --accent:#1f5eff; --ok:#1a7f4b; --ok-bg:#eaf7ef; --warn:#b4530a; --warn-bg:#fff4e8; }
+  * { box-sizing:border-box }
+  body { margin:0; font:16px/1.55 -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg) }
+  header { background:var(--accent); color:#fff; padding:40px 16px }
+  header .wrap { max-width:860px; margin:0 auto }
+  header h1 { margin:0 0 8px; font-size:28px }
+  header p { margin:0; opacity:.9 }
+  main { max-width:860px; margin:0 auto; padding:32px 16px 64px }
+  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:24px; margin-bottom:24px }
+  h2 { margin:0 0 12px; font-size:22px }
+  h3 { margin:18px 0 6px; font-size:17px }
+  table { width:100%; border-collapse:collapse; margin:12px 0; font-size:15px }
+  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top }
+  th { background:#f1f3f8; font-weight:600 }
+  code, pre { font:13.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace }
+  code { background:#f1f3f8; padding:1px 5px; border-radius:4px }
+  pre { background:#1d2433; color:#e8ecf5; padding:14px 16px; border-radius:8px; overflow:auto }
+  .callout { border-left:4px solid var(--accent); background:#eef3ff; padding:12px 16px; border-radius:0 8px 8px 0; margin:14px 0 }
+  .good { border-left-color:var(--ok); background:var(--ok-bg) }
+  .warn { border-left-color:var(--warn); background:var(--warn-bg) }
+  .steps { counter-reset:step; list-style:none; padding:0; margin:0 }
+  .steps li { position:relative; padding:10px 0 10px 48px; border-bottom:1px solid var(--line) }
+  .steps li:last-child { border-bottom:none }
+  .steps li::before { counter-increment:step; content:counter(step); position:absolute; left:0; top:10px; width:32px; height:32px; border-radius:50%; background:var(--accent); color:#fff; display:grid; place-items:center; font-weight:600 }
+  .muted { color:var(--muted) }
+  ul.check { list-style:none; padding:0 }
+  ul.check li { padding:4px 0 4px 28px; position:relative }
+  ul.check li::before { content:"✓"; position:absolute; left:4px; color:var(--ok); font-weight:700 }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Test technique développeur back-end Symfony</h1>
+  <p>Ce que nous attendons de vous, et comment aborder le test sereinement.</p>
+</div></header>
+
+<main>
+<section>
+  <h2>En deux mots</h2>
+  <p>Vous recevez un squelette Symfony 8.1 avec API Platform et PostgreSQL (RabbitMQ disponible en option) qui démarre, mais ne contient aucune entité. Le sujet est une suite de cinq paliers de difficulté croissante : vous construisez le projet pas à pas, dans l'ordre, et vous vous arrêtez où vous arrivez. Nous en discutons ensuite ensemble.</p>
+  <div class="callout">L'énoncé complet est dans <code>SUJET.md</code>, les commandes de démarrage dans <code>README.md</code>. Cette page explique l'esprit du test, pas son contenu.</div>
+  <table>
+    <tr><th>Rythme</th><td>Chez vous, quand vous voulez. Traitez les paliers dans l'ordre. Personne n'est censé tout finir : un palier propre vaut mieux que trois bâclés.</td></tr>
+    <tr><th>IA</th><td>Autorisée et encouragée : Claude Code, Copilot, ChatGPT, ce que vous utilisez d'habitude. Tenez le journal <code>IA.md</code>.</td></tr>
+    <tr><th>Livrable</th><td>Un dépôt Git (lien ou archive) avec votre code, <code>IA.md</code> rempli, le README complété, et <code>make test</code> vert.</td></tr>
+    <tr><th>Ensuite</th><td>Un entretien où nous parcourons votre code ensemble.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Ce que nous évaluons vraiment</h2>
+  <p>Pas la vitesse, pas la mémoire de la syntaxe, pas la connaissance de nos outils. Nous regardons trois choses :</p>
+  <table>
+    <tr><th>Axe</th><th>Poids</th><th>Concrètement</th></tr>
+    <tr><td>Palier atteint et qualité</td><td>40 %</td><td>Jusqu'où êtes-vous allé, et ce que vous avez livré tient-il debout ? Les règles métier sont-elles au bon endroit ? Que se passe-t-il quand ça se passe mal ?</td></tr>
+    <tr><td>Livrable</td><td>20 %</td><td>Tests qui passent, README à jour, commits qu'on peut relire.</td></tr>
+    <tr><td>Entretien</td><td>40 %</td><td>Savez-vous expliquer et défendre vos choix, et dire ce que vous feriez autrement ?</td></tr>
+  </table>
+  <div class="callout good"><strong>Le point clé :</strong> nous voulons savoir si vous comprenez ce que vous livrez. Un code parfait que vous ne savez pas expliquer vaut moins qu'un code imparfait dont vous connaissez les limites. Trois paliers solides valent mieux que cinq fragiles.</div>
+</section>
+
+<section>
+  <h2>Comment aborder le test</h2>
+  <ol class="steps">
+    <li><strong>Installez et vérifiez avant tout.</strong> Suivez le README : <code>make up install db test</code>. Tant que <code>make test</code> n'est pas vert, ne codez pas. Si l'installation coince, écrivez-nous, ce n'est pas l'objet du test.</li>
+    <li><strong>Lisez tout le sujet</strong>, y compris les derniers paliers et la partie « Pour l'entretien ». Savoir où va le projet vous aide à poser les premières briques.</li>
+    <li><strong>Traitez les paliers dans l'ordre.</strong> Terminez-en un, tests compris, avant d'ouvrir le suivant. Un palier à moitié fait ne compte pas comme atteint.</li>
+    <li><strong>Commencez par le domaine.</strong> Les entités, leurs règles, les transitions autorisées et l'erreur quand c'est interdit. Exposez en API ensuite.</li>
+    <li><strong>Lisez chaque besoin comme un ticket métier.</strong> Les paliers décrivent ce que veulent les utilisateurs, pas comment le coder. Choisissez la solution qui vous paraît la plus juste, et soyez prêt à dire pourquoi.</li>
+    <li><strong>Testez ce qui compte.</strong> Les règles métier, les codes HTTP d'erreur, les cas limites. Pas besoin de couvrir chaque getter.</li>
+    <li><strong>Commitez au fil de l'eau</strong>, avec des messages qui disent pourquoi. Nous lisons l'historique.</li>
+    <li><strong>Remplissez <code>IA.md</code> au fur et à mesure</strong>, pas à la fin de mémoire. Ce que vous avez rejeté nous intéresse autant que ce que vous avez gardé.</li>
+    <li><strong>Arrêtez-vous quand vous le décidez</strong> et dites dans le README où vous en êtes, ainsi que le temps que vous y avez consacré et ce que vous auriez fait ensuite. Puis relisez tout comme si c'était la revue d'un collègue, et envoyez.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Sur l'usage de l'IA</h2>
+  <p>Chez nous, les développeurs travaillent avec Claude Code au quotidien. Le test est fait dans ces conditions. Ce qui change tout, c'est ce que vous faites de ce que l'IA produit.</p>
+  <ul class="check">
+    <li>Demandez-lui d'expliquer avant de demander d'écrire.</li>
+    <li>Relisez chaque ligne générée comme si un stagiaire l'avait écrite.</li>
+    <li>Quand elle propose quelque chose que vous refusez, notez-le dans <code>IA.md</code> avec la raison.</li>
+    <li>En entretien, nous vous demanderons de modifier un petit morceau de votre code en direct, sans IA. Assurez-vous de le connaître.</li>
+  </ul>
+  <div class="callout warn">Un journal <code>IA.md</code> vide ou sans rien de rejeté est possible, mais nous en parlerons.</div>
+</section>
+
+<section>
+  <h2>Ce dont nous parlerons en entretien</h2>
+  <p>Votre code d'abord : pourquoi vous l'avez organisé ainsi, ce qui se passe quand une règle change ou qu'un cas imprévu arrive. Puis les six questions de la partie « Pour l'entretien » du sujet. Il n'y a pas de réponse unique : on veut comprendre votre raisonnement et les compromis que vous voyez.</p>
+  <p>Si vous n'avez pas atteint un palier, ce n'est pas éliminatoire : nous vous demanderons comment vous l'auriez abordé.</p>
+  <p class="muted">Vous pouvez préparer ces questions, y compris avec l'IA. En entretien, c'est votre raisonnement que nous écoutons.</p>
+</section>
+
+<section>
+  <h2>Avant d'envoyer</h2>
+  <ul class="check">
+    <li><code>make test</code> est vert sur un clone propre</li>
+    <li>Le README dit quel palier vous avez atteint et, si vous y êtes arrivé, explique votre choix au palier 5</li>
+    <li><code>IA.md</code> est rempli</li>
+    <li>Le README dit comment lancer le projet et consommer les messages</li>
+    <li>L'historique Git est lisible</li>
+  </ul>
+  <p>Bon courage. Si une consigne est ambiguë, choisissez une interprétation, notez-la dans le README et avancez : savoir trancher fait partie du poste.</p>
+</section>
+</main>
+</body>
+</html>
