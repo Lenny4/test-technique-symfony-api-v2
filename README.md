@@ -84,7 +84,7 @@ Pour consommer les messages : `make consume`.
 
 ## Compte rendu
 
-**Palier atteint : 5 sur 5.** Temps passé : environ 15 minutes de réalisation avec Claude Code, hors relecture.
+**Palier atteint : 5 sur 5.** Temps passé : un peu plus d'une heure, relecture comprise.
 
 Les commandes de lancement n'ont pas changé. Pour consommer les messages : `make consume`. Seul ajout : `symfony/twig-bundle`, sans lequel `/api` répond 400 dans un navigateur (Swagger UI en a besoin).
 
