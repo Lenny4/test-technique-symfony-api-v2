@@ -61,7 +61,7 @@ tests/             Api/ (tests HTTP), Kyc/, MessageHandler/, Unit/
 docker/            initialisation de PostgreSQL
 docker-compose.yml PostgreSQL 16 + RabbitMQ 4 (management)
 Makefile           raccourcis
-IA.md              journal d'utilisation de l'IA, à remplir
+IA.md              journal d'utilisation de l'IA
 public/candidat.html  page d'accueil (/) : ce que nous attendons et comment aborder le test
 SUJET.md           l'énoncé
 ```
@@ -83,7 +83,7 @@ Pour consommer les messages : `make consume`.
 
 ## Compte rendu
 
-**Palier atteint : 5 sur 5.** Temps passé : _à compléter_.
+**Palier atteint : 5 sur 5.** Temps passé : environ 15 minutes de réalisation avec Claude Code, hors relecture.
 
 Les commandes de lancement n'ont pas changé. Pour consommer les messages : `make consume`. Seul ajout : `symfony/twig-bundle`, sans lequel `/api` répond 400 dans un navigateur (Swagger UI en a besoin).
 

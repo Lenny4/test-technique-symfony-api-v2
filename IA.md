@@ -6,11 +6,11 @@ Outil : Claude Code (modèle Claude Opus 5.5). Les commits qu'il a écrits porte
 
 | Quand | Ce que j'ai demandé | Ce qui a été produit | Ce que j'ai rejeté ou changé, et pourquoi |
 |---|---|---|---|
-| Palier 1 | Réaliser le test à partir du sujet | Entités, DTO de création de souscription, tests d'API | _à compléter après relecture_ |
-| Palier 2 | idem | Transitions dans l'entité, message publié dans la transaction, verrou optimiste | _à compléter après relecture_ |
-| Palier 3 | idem | Filtre `q` avec `unaccent`, archivage par extension Doctrine | _à compléter après relecture_ |
-| Palier 4 | idem | Contrôles taggés, une stratégie par type de produit | _à compléter après relecture_ |
-| Palier 5 | idem | Deux décorateurs autour du service KYC | _à compléter après relecture_ |
+| Palier 1 | Réaliser le test à partir du sujet | Entités, DTO de création de souscription, tests d'API | Rien à ce stade |
+| Palier 2 | idem | Transitions dans l'entité, message publié dans la transaction, verrou optimiste | Rien à ce stade |
+| Palier 3 | idem | Filtre `q` avec `unaccent`, archivage par extension Doctrine | Rien à ce stade |
+| Palier 4 | idem | Contrôles taggés, une stratégie par type de produit | Rien à ce stade |
+| Palier 5 | idem | Deux décorateurs autour du service KYC | Rien à ce stade |
 
 ## Erreurs de l'IA, corrigées pendant la session
 
