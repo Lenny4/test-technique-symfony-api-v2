@@ -5,13 +5,16 @@ namespace App\MessageHandler;
 use App\Entity\SubscriptionHistory;
 use App\Message\SubscriptionStatusChanged;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 #[AsMessageHandler]
 final readonly class RecordSubscriptionHistory
 {
-    public function __construct(private EntityManagerInterface $entityManager)
-    {
+    public function __construct(
+        private EntityManagerInterface $entityManager,
+        private LoggerInterface $logger,
+    ) {
     }
 
     public function __invoke(SubscriptionStatusChanged $message): void
@@ -24,6 +27,11 @@ final readonly class RecordSubscriptionHistory
         ]);
 
         if (null !== $alreadyRecorded) {
+            $this->logger->warning('Changement de statut reçu en double', [
+                'subscription_id' => $message->subscriptionId,
+                'new_status' => $message->newStatus->value,
+            ]);
+
             return;
         }
 

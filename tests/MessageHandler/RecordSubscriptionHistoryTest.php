@@ -7,6 +7,7 @@ use App\Enum\SubscriptionStatus;
 use App\Message\SubscriptionStatusChanged;
 use App\MessageHandler\RecordSubscriptionHistory;
 use App\Tests\Api\ApiTestCase;
+use Psr\Log\LoggerInterface;
 
 final class RecordSubscriptionHistoryTest extends ApiTestCase
 {
@@ -14,7 +15,9 @@ final class RecordSubscriptionHistoryTest extends ApiTestCase
     {
         $at = new \DateTimeImmutable(self::NOW);
         $message = new SubscriptionStatusChanged(12, SubscriptionStatus::Pending, SubscriptionStatus::Validated, $at);
-        $handler = self::getContainer()->get(RecordSubscriptionHistory::class);
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects(self::once())->method('warning');
+        $handler = new RecordSubscriptionHistory($this->em(), $logger);
 
         $handler($message);
         $handler($message); // relivré par le transport

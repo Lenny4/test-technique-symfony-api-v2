@@ -10,6 +10,7 @@ use App\Message\SubscriptionStatusChanged;
 use App\Service\Check\SubscriptionChecks;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
 
 /**
@@ -22,6 +23,7 @@ final readonly class SubscriptionLifecycle
         private MessageBusInterface $bus,
         private ClockInterface $clock,
         private SubscriptionChecks $checks,
+        private LoggerInterface $logger,
     ) {
     }
 
@@ -35,7 +37,17 @@ final readonly class SubscriptionLifecycle
 
         // D'abord le statut : une souscription déjà traitée est un conflit, inutile de payer un appel KYC.
         $subscription->assertCanBecome(SubscriptionStatus::Validated);
-        $this->checks->assertPass($subscription, $now);
+
+        try {
+            $this->checks->assertPass($subscription, $now);
+        } catch (ChecksFailedException $exception) {
+            $this->logger->info('Validation refusée', [
+                'subscription_id' => $subscription->getId(),
+                'codes' => array_column($exception->failures, 'code'),
+            ]);
+
+            throw $exception;
+        }
 
         $this->change($subscription, static fn () => $subscription->validate($now));
     }
@@ -65,5 +77,12 @@ final readonly class SubscriptionLifecycle
                 $subscription->getStatusChangedAt(),
             ));
         });
+
+        // Après la transaction : on ne journalise que ce qui est vraiment enregistré.
+        $this->logger->info('Statut de souscription modifié', [
+            'subscription_id' => $subscription->getId(),
+            'old_status' => $oldStatus->value,
+            'new_status' => $subscription->getStatus()->value,
+        ]);
     }
 }
