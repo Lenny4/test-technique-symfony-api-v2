@@ -14,5 +14,7 @@ api_platform:
         html: ['text/html']
     defaults:
         stateless: true
+        # Un champ du mauvais type est rapporté en 422 avec les autres erreurs, pas en 400.
+        collect_denormalization_errors: true
         cache_headers:
             vary: ['Content-Type', 'Authorization', 'Origin']

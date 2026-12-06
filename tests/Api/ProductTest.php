@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Tests\Api;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+
+final class ProductTest extends ApiTestCase
+{
+    private const VALID = ['name' => 'Pierre', 'type' => 'SCPI', 'minimumAmount' => 100_000, 'collectionCap' => 5_000_000_000];
+
+    public function testCreateAndRead(): void
+    {
+        // 50 M€ de plafond : dépasse la capacité d'un INTEGER PostgreSQL.
+        $created = $this->api('POST', '/api/products', self::VALID);
+        self::assertResponseStatusCodeSame(201);
+
+        $product = $this->api('GET', $created['@id']);
+        self::assertResponseIsSuccessful();
+        self::assertSame(5_000_000_000, $product['collectionCap']);
+        self::assertSame(0, $product['totalCollected']);
+    }
+
+    public function testClientCannotSetTotalCollected(): void
+    {
+        $product = $this->api('POST', '/api/products', self::VALID + ['totalCollected' => 999]);
+        self::assertSame(0, $product['totalCollected']);
+
+        $product = $this->api('PATCH', $product['@id'], ['totalCollected' => 999, 'name' => 'Nouveau nom']);
+        self::assertResponseIsSuccessful();
+        self::assertSame(0, $product['totalCollected']);
+        self::assertSame('Nouveau nom', $product['name']);
+    }
+
+    #[DataProvider('invalidFields')]
+    public function testInvalidFieldIsReported(string $field, mixed $value): void
+    {
+        $response = $this->api('POST', '/api/products', [$field => $value] + self::VALID);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame([$field], self::violationPaths($response));
+    }
+
+    public static function invalidFields(): iterable
+    {
+        yield 'nom vide' => ['name', ''];
+        yield 'nom fait d\'espaces' => ['name', '   '];
+        yield 'type inconnu' => ['type', 'LIVRET_A'];
+        yield 'minimum négatif' => ['minimumAmount', -1];
+        yield 'montant décimal' => ['minimumAmount', 10.5];
+        yield 'plafond nul' => ['collectionCap', 0];
+    }
+
+    public function testAllErrorsAreListed(): void
+    {
+        $response = $this->api('POST', '/api/products', []);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertEqualsCanonicalizing(['name', 'type', 'minimumAmount', 'collectionCap'], self::violationPaths($response));
+    }
+
+    public function testPatchIsValidatedToo(): void
+    {
+        $product = $this->createProduct();
+        $response = $this->api('PATCH', '/api/products/'.$product->getId(), ['name' => '']);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame(['name'], self::violationPaths($response));
+    }
+
+    public function testListIsPaginated(): void
+    {
+        for ($i = 1; $i <= 31; ++$i) {
+            $this->createProduct("Produit $i");
+        }
+
+        $page1 = $this->api('GET', '/api/products');
+        $page2 = $this->api('GET', '/api/products?page=2');
+
+        self::assertSame(31, $page1['totalItems']);
+        self::assertCount(30, $page1['member']);
+        self::assertCount(1, $page2['member']);
+    }
+}
