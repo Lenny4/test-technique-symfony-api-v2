@@ -94,4 +94,10 @@ class Investor
 
         return $this;
     }
+
+    /** Majeur dès le jour de ses 18 ans. */
+    public function isAdultOn(\DateTimeImmutable $date): bool
+    {
+        return $this->birthDate->modify('+18 years')->format('Y-m-d') <= $date->format('Y-m-d');
+    }
 }

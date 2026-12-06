@@ -123,6 +123,12 @@ class Product
         $this->totalCollected += $amount;
     }
 
+    /** Atteindre exactement le plafond est permis. */
+    public function canCollect(int $amount): bool
+    {
+        return $this->totalCollected + $amount <= $this->collectionCap;
+    }
+
     public function acceptsAmount(int $amount): bool
     {
         return $amount >= $this->minimumAmount;

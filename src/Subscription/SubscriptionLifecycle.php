@@ -3,8 +3,11 @@
 namespace App\Subscription;
 
 use App\Entity\Subscription;
+use App\Entity\SubscriptionStatus;
+use App\Exception\ChecksFailedException;
 use App\Exception\InvalidTransitionException;
 use App\Message\SubscriptionStatusChanged;
+use App\Subscription\Check\SubscriptionChecks;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
@@ -18,13 +21,21 @@ final readonly class SubscriptionLifecycle
         private EntityManagerInterface $entityManager,
         private MessageBusInterface $bus,
         private ClockInterface $clock,
+        private SubscriptionChecks $checks,
     ) {
     }
 
-    /** @throws InvalidTransitionException */
+    /**
+     * @throws InvalidTransitionException
+     * @throws ChecksFailedException
+     */
     public function validate(Subscription $subscription): void
     {
         $now = $this->clock->now();
+
+        // D'abord le statut : une souscription déjà traitée est un conflit, inutile de payer un appel KYC.
+        $subscription->assertCanBecome(SubscriptionStatus::Validated);
+        $this->checks->assertPass($subscription, $now);
 
         $this->change($subscription, static fn () => $subscription->validate($now));
     }

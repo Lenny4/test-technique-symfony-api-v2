@@ -171,6 +171,14 @@ class Subscription
     }
 
     /** @throws InvalidTransitionException */
+    public function assertCanBecome(SubscriptionStatus $next): void
+    {
+        if (!$this->status->canBecome($next)) {
+            throw new InvalidTransitionException($this->status, $next);
+        }
+    }
+
+    /** @throws InvalidTransitionException */
     public function validate(\DateTimeImmutable $at): void
     {
         $this->changeStatus(SubscriptionStatus::Validated, $at);
@@ -191,9 +199,7 @@ class Subscription
 
     private function changeStatus(SubscriptionStatus $next, \DateTimeImmutable $at): void
     {
-        if (!$this->status->canBecome($next)) {
-            throw new InvalidTransitionException($this->status, $next);
-        }
+        $this->assertCanBecome($next);
 
         $this->status = $next;
         $this->statusChangedAt = $at;
