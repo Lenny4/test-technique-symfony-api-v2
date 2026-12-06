@@ -10,7 +10,7 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 /**
  * Ce que le client a le droit d'envoyer pour souscrire : ni statut, ni dates.
  */
-final class SubscriptionInput
+final class SubscriptionInputDto
 {
     #[Assert\NotNull]
     public ?Product $product = null;

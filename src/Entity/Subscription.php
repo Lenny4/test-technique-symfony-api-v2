@@ -11,7 +11,7 @@ use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\QueryParameter;
 use ApiPlatform\OpenApi\Model as OpenApi;
 use App\Doctrine\SubscriptionSearchFilter;
-use App\Dto\SubscriptionInput;
+use App\Dto\SubscriptionInputDto;
 use App\Exception\InvalidTransitionException;
 use App\State\CreateSubscriptionProcessor;
 use App\State\RejectSubscriptionProcessor;
@@ -55,7 +55,7 @@ use Symfony\Component\Validator\Constraints as Assert;
                 castToArray: false,
             ),
         ]),
-        new Post(input: SubscriptionInput::class, processor: CreateSubscriptionProcessor::class),
+        new Post(input: SubscriptionInputDto::class, processor: CreateSubscriptionProcessor::class),
         new Get(),
         new Post(
             uriTemplate: '/subscriptions/{id}/validate',

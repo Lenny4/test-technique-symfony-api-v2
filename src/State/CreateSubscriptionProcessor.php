@@ -4,13 +4,13 @@ namespace App\State;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
-use App\Dto\SubscriptionInput;
+use App\Dto\SubscriptionInputDto;
 use App\Entity\Subscription;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 
 /**
- * @implements ProcessorInterface<SubscriptionInput, Subscription>
+ * @implements ProcessorInterface<SubscriptionInputDto, Subscription>
  */
 final readonly class CreateSubscriptionProcessor implements ProcessorInterface
 {
