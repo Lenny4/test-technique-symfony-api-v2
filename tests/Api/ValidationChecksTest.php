@@ -120,6 +120,86 @@ final class ValidationChecksTest extends ApiTestCase
         self::assertResponseStatusCodeSame(409);
     }
 
+    #[DataProvider('maxAmounts')]
+    public function testMaxAmount(int $amount, array $expected): void
+    {
+        self::assertSame($expected, $this->validate($this->createSubscription(amount: $amount)));
+    }
+
+    public static function maxAmounts(): iterable
+    {
+        yield '100 000 € exactement' => [10_000_000, []];
+        yield 'un centime de plus' => [10_000_001, ['max_amount']];
+    }
+
+    public function testSecondValidatedSubscriptionOnTheSameProductIsRefused(): void
+    {
+        $product = $this->createProduct();
+        $investor = $this->createInvestor();
+        $first = $this->createSubscription($product, $investor);
+        $second = $this->createSubscription($product, $investor);
+
+        self::assertSame([], $this->validate($first));
+        self::assertSame(['duplicate_subscription'], $this->validate($second));
+    }
+
+    public function testOnlyValidatedSubscriptionsOfTheSamePairCountAsDuplicates(): void
+    {
+        $product = $this->createProduct();
+        $investor = $this->createInvestor();
+        $rejected = $this->createSubscription($product, $investor);
+        $this->createSubscription($product, $investor); // reste en attente
+        $otherProduct = $this->createSubscription($this->createProduct('Autre'), $investor);
+        $otherInvestor = $this->createSubscription($product, $this->createInvestor(email: 'autre@example.com'));
+        $subscription = $this->createSubscription($product, $investor);
+
+        $this->api('POST', "/api/subscriptions/{$rejected->getId()}/reject");
+
+        self::assertSame([], $this->validate($otherProduct));
+        self::assertSame([], $this->validate($otherInvestor));
+        self::assertSame([], $this->validate($subscription));
+    }
+
+    #[DataProvider('girardinDates')]
+    public function testGirardinPeriod(string $now, array $expected): void
+    {
+        self::mockTime(new \DateTimeImmutable($now));
+        $subscription = $this->createSubscription($this->createProduct(type: ProductType::Girardin));
+
+        self::assertSame($expected, $this->validate($subscription));
+    }
+
+    public static function girardinDates(): iterable
+    {
+        $closed = ['eligibility_girardin_period'];
+
+        // Heure de Paris : à l'extérieur puis à l'intérieur de chaque borne, à une seconde près.
+        yield '31 août 23:59:59' => ['2026-08-31 23:59:59 Europe/Paris', $closed];
+        yield '1er septembre 00:00:00' => ['2026-09-01 00:00:00 Europe/Paris', []];
+        yield '15 décembre 23:59:59' => ['2026-12-15 23:59:59 Europe/Paris', []];
+        yield '16 décembre 00:00:00' => ['2026-12-16 00:00:00 Europe/Paris', $closed];
+        yield 'autre année' => ['2031-10-10 12:00:00 Europe/Paris', []];
+        yield 'janvier' => ['2027-01-10 12:00:00 Europe/Paris', $closed];
+    }
+
+    public function testOldAndNewChecksAreListedTogether(): void
+    {
+        $product = $this->createProduct(type: ProductType::Girardin, collectionCap: 1_000_000);
+        $investor = $this->createInvestor();
+        $first = $this->createSubscription($product, $investor);
+        $second = $this->createSubscription($product, $investor, 10_000_001);
+
+        self::mockTime(new \DateTimeImmutable('2026-10-01 UTC'));
+        self::assertSame([], $this->validate($first));
+
+        self::mockTime(new \DateTimeImmutable('2027-01-01 UTC'));
+        $this->api('PATCH', '/api/investors/'.$investor->getId(), ['email' => 'jean@kyc-expire.test']);
+        self::assertSame(
+            ['collection_cap_exceeded', 'duplicate_subscription', 'eligibility_girardin_period', 'kyc_outdated', 'max_amount'],
+            $this->validate($second),
+        );
+    }
+
     private function createDoomedSubscription(): Subscription
     {
         return $this->createSubscription(
