@@ -1,0 +1,14 @@
+framework:
+    cache:
+        pools:
+            # Sur disque par défaut ; avec plusieurs serveurs, un adaptateur partagé (Redis) s'impose.
+            cache.kyc:
+                adapter: cache.app
+
+when@test:
+    framework:
+        cache:
+            pools:
+                # Aucun test n'hérite du cache d'un autre.
+                cache.kyc:
+                    adapter: cache.adapter.array

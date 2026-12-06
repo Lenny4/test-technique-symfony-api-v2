@@ -18,3 +18,6 @@ services:
     App\Kyc\RemoteKycChecker:
         arguments:
             $latencyMs: '%env(int:KYC_LATENCY_MS)%'
+
+    # Trois classes implémentent l'interface : on nomme la vraie, les deux autres la décorent (#[AsDecorator]).
+    App\Kyc\KycCheckerInterface: '@App\Kyc\RemoteKycChecker'
