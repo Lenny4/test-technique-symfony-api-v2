@@ -11,6 +11,8 @@ services:
             - '../src/DependencyInjection/'
             - '../src/Entity/'
             - '../src/Dto/'
+            - '../src/Exception/'
+            - '../src/Message/'
             - '../src/Kernel.php'
 
     App\Kyc\RemoteKycChecker:

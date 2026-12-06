@@ -13,4 +13,4 @@ framework:
             failed: 'doctrine://default?queue_name=failed'
 
         routing:
-            # Routez ici vos messages : 'App\Message\SubscriptionStatusChanged': async
+            App\Message\SubscriptionStatusChanged: async

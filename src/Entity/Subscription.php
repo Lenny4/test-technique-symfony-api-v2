@@ -6,10 +6,15 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
+use ApiPlatform\OpenApi\Model as OpenApi;
 use App\Dto\SubscriptionInput;
+use App\Exception\InvalidTransitionException;
 use App\State\CreateSubscriptionProcessor;
+use App\State\RejectSubscriptionProcessor;
+use App\State\ValidateSubscriptionProcessor;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Doctrine\ORM\OptimisticLockException;
 use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity]
@@ -18,6 +23,30 @@ use Symfony\Component\Serializer\Attribute\Groups;
         new GetCollection(),
         new Post(input: SubscriptionInput::class, processor: CreateSubscriptionProcessor::class),
         new Get(),
+        new Post(
+            uriTemplate: '/subscriptions/{id}/validate',
+            processor: ValidateSubscriptionProcessor::class,
+            openapi: new OpenApi\Operation(summary: 'Valide une souscription en attente'),
+            status: 200,
+            input: false,
+            read: true,
+            deserialize: false,
+            validate: false,
+            throwOnNotFound: true,
+            exceptionToStatus: [InvalidTransitionException::class => 409, OptimisticLockException::class => 409],
+        ),
+        new Post(
+            uriTemplate: '/subscriptions/{id}/reject',
+            processor: RejectSubscriptionProcessor::class,
+            openapi: new OpenApi\Operation(summary: 'Rejette une souscription en attente'),
+            status: 200,
+            input: false,
+            read: true,
+            deserialize: false,
+            validate: false,
+            throwOnNotFound: true,
+            exceptionToStatus: [InvalidTransitionException::class => 409, OptimisticLockException::class => 409],
+        ),
     ],
     normalizationContext: ['groups' => ['subscription:read'], 'skip_null_values' => false],
     // L'id départage les souscriptions créées à la même seconde : la pagination reste stable.
@@ -55,6 +84,10 @@ class Subscription
     #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true)]
     #[Groups(['subscription:read'])]
     private ?\DateTimeImmutable $statusChangedAt = null;
+
+    /** Verrou optimiste : une validation et un rejet simultanés ne peuvent pas aboutir tous les deux. */
+    #[ORM\Version, ORM\Column(type: Types::INTEGER)]
+    private int $version = 1;
 
     public function __construct(Product $product, Investor $investor, int $amount, \DateTimeImmutable $createdAt)
     {
@@ -101,5 +134,28 @@ class Subscription
     public function getStatusChangedAt(): ?\DateTimeImmutable
     {
         return $this->statusChangedAt;
+    }
+
+    /** @throws InvalidTransitionException */
+    public function validate(\DateTimeImmutable $at): void
+    {
+        $this->changeStatus(SubscriptionStatus::Validated, $at);
+        $this->product->collect($this->amount);
+    }
+
+    /** @throws InvalidTransitionException */
+    public function reject(\DateTimeImmutable $at): void
+    {
+        $this->changeStatus(SubscriptionStatus::Rejected, $at);
+    }
+
+    private function changeStatus(SubscriptionStatus $next, \DateTimeImmutable $at): void
+    {
+        if (!$this->status->canBecome($next)) {
+            throw new InvalidTransitionException($this->status, $next);
+        }
+
+        $this->status = $next;
+        $this->statusChangedAt = $at;
     }
 }

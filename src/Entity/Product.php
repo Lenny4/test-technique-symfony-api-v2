@@ -56,6 +56,10 @@ class Product
     #[Groups(['product:read'])]
     private int $totalCollected = 0;
 
+    /** Verrou optimiste : deux validations simultanées ne peuvent pas s'écraser le total collecté. */
+    #[ORM\Version, ORM\Column(type: Types::INTEGER)]
+    private int $version = 1;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -112,6 +116,11 @@ class Product
     public function getTotalCollected(): int
     {
         return $this->totalCollected;
+    }
+
+    public function collect(int $amount): void
+    {
+        $this->totalCollected += $amount;
     }
 
     public function acceptsAmount(int $amount): bool

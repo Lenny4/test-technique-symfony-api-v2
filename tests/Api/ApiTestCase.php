@@ -30,7 +30,7 @@ abstract class ApiTestCase extends WebTestCase
 
         $connection = $this->em()->getConnection();
         self::assertSame('app_test', $connection->getDatabase(), 'Les tests vident la base : jamais ailleurs que sur app_test.');
-        $connection->executeStatement('TRUNCATE subscription, product, investor RESTART IDENTITY CASCADE');
+        $connection->executeStatement('TRUNCATE subscription_history, subscription, product, investor RESTART IDENTITY CASCADE');
     }
 
     protected function em(): EntityManagerInterface
@@ -86,6 +86,18 @@ abstract class ApiTestCase extends WebTestCase
         $this->em()->flush();
 
         return $subscription;
+    }
+
+    /**
+     * Messages publiés par la dernière requête : le transport in-memory est vidé à chaque requête.
+     *
+     * @return list<object>
+     */
+    protected function publishedMessages(): array
+    {
+        $transport = self::getContainer()->get('messenger.transport.async');
+
+        return array_map(static fn ($envelope) => $envelope->getMessage(), array_values($transport->getSent()));
     }
 
     /** @return list<string> les champs en erreur de la réponse 422 */
