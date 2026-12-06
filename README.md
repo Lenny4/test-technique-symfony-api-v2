@@ -1,6 +1,6 @@
 # Test technique – Développeur back-end Symfony
 
-Squelette du test technique : Symfony 8.1, PHP 8.4, API Platform 4.4, Doctrine, Messenger, PostgreSQL 16 (RabbitMQ en option).
+Test technique : Symfony 8.1, PHP 8.4, API Platform 4.4, Doctrine, Messenger, PostgreSQL 16 (RabbitMQ en option).
 
 Le sujet complet est dans [SUJET.md](SUJET.md). Avant de coder, ouvrez aussi la page candidat : lancez `make serve` puis allez sur http://127.0.0.1:8000/ (le fichier est [public/candidat.html](public/candidat.html)). Elle explique ce que nous attendons et comment aborder le test.
 
@@ -40,22 +40,24 @@ vendor/bin/phpunit
 
 Vérifiez que tout fonctionne avant de commencer :
 
-- http://localhost:8000/api : documentation API Platform (vide pour l'instant)
+- http://localhost:8000/api : documentation API Platform
 - http://localhost:15672 : console RabbitMQ (`guest` / `guest`), uniquement si vous utilisez RabbitMQ
 - `make test` : vert
 
 PostgreSQL écoute sur le port **5433** de votre machine (et non 5432), pour ne pas gêner une instance locale.
 
-## Ce que contient le squelette
+## Organisation
 
 ```
 src/
-  Entity/          vide, à vous de jouer (palier 1)
-  ApiResource/     vide
-  Controller/      vide
-  Kyc/             KycCheckerInterface + RemoteKycChecker  ← fourni par la Conformité (paliers 4 et 5)
+  Entity/          entités, statuts et règles du domaine
+  Dto/ State/      entrées et processors API Platform
+  Subscription/    cycle de vie et contrôles avant validation
+  Doctrine/        recherche et archivage
+  Message/ MessageHandler/  message asynchrone et historique
+  Kyc/             KycCheckerInterface + RemoteKycChecker (Conformité) + cache et mesure
 config/packages/   framework, doctrine, messenger (transport "async", Doctrine par défaut), api_platform, validator, monolog
-tests/             SmokeTest.php (GET /api répond 200), Kyc/RemoteKycCheckerTest.php
+tests/             Api/ (tests HTTP), Kyc/, MessageHandler/, Unit/
 docker/            initialisation de PostgreSQL
 docker-compose.yml PostgreSQL 16 + RabbitMQ 4 (management)
 Makefile           raccourcis
@@ -63,8 +65,6 @@ IA.md              journal d'utilisation de l'IA, à remplir
 public/candidat.html  page d'accueil (/) : ce que nous attendons et comment aborder le test
 SUJET.md           l'énoncé
 ```
-
-Aucune entité métier n'est fournie, ni jeu de données : vous les écrivez au palier 1.
 
 ### Le service KYC
 
@@ -81,12 +81,56 @@ Le transport Messenger `async` est déjà configuré. Par défaut il utilise **P
 
 Pour consommer les messages : `make consume`.
 
-## Livrable
+## Compte rendu
 
-Un dépôt Git (lien ou archive) contenant :
+**Palier atteint : 5 sur 5.** Temps passé : _à compléter_.
 
-1. votre code, avec un historique de commits lisible ;
-2. `IA.md` rempli ;
-3. ce README complété : le palier atteint, le temps passé, ce que vous auriez fait ensuite, vos interprétations du sujet, **l'explication de votre choix au palier 5** si vous l'avez atteint, et vos commandes de lancement si elles changent.
+Les commandes de lancement n'ont pas changé. Pour consommer les messages : `make consume`. Seul ajout : `symfony/twig-bundle`, sans lequel `/api` répond 400 dans un navigateur (Swagger UI en a besoin).
 
-`make test` doit être vert.
+### Où trouver quoi
+
+| Sujet | Fichiers |
+|---|---|
+| Règles de transition | `Entity/Subscription.php`, `Entity/SubscriptionStatus.php` |
+| Orchestration (contrôles, enregistrement, message) | `Subscription/SubscriptionLifecycle.php` |
+| Historique | `MessageHandler/RecordSubscriptionHistory.php` |
+| Recherche et archivage | `Doctrine/` |
+| Contrôles communs | `Subscription/Check/` |
+| Contrôles par type de produit | `Subscription/Check/Eligibility/` |
+| Cache et mesure KYC | `Kyc/CachedKycChecker.php`, `Kyc/TimedKycChecker.php` |
+
+Ajouter un contrôle commun : une classe qui implémente `SubscriptionCheck`. Ajouter un type de produit : un cas dans `ProductType` et une classe `EligibilityRule`. Un type sans règle provoque une erreur plutôt qu'une validation sans contrôle, et un test le détecte.
+
+### Palier 5 : le choix
+
+`RemoteKycChecker` n'est pas modifiable, mais tout le code dépend de `KycCheckerInterface`. Je l'ai donc **décoré**, avec une responsabilité par classe :
+
+```
+KycCheck → CachedKycChecker → TimedKycChecker → RemoteKycChecker
+           (1 h)              (durée)           (Conformité, intact)
+```
+
+- **L'ordre compte.** La mesure est sous le cache : elle ne voit que les appels réels.
+- **Les réponses négatives sont aussi en cache.** La Conformité parle d'« une réponse », sans distinction, et réessayer une validation refusée ne doit pas être refacturé. Contrepartie : un investisseur qui régularise son dossier peut attendre une heure. Si cela gêne, on ne garde que les réponses positives.
+- **Une panne n'est pas une réponse** : elle n'est pas mise en cache.
+- **Le recalcul anticipé de Symfony Cache est désactivé** (`beta: 0`) : il provoquerait des appels facturés avant la fin de l'heure.
+
+Mesuré en dev, pour trois validations du même investisseur : 1,03 s, puis 0,02 s et 0,02 s, avec un seul appel facturé. Le premier appel pour chaque investisseur reste lent.
+
+### Interprétations du sujet
+
+- **« Date du dernier changement de statut »** vaut `null` tant que la souscription n'a pas changé de statut.
+- **Emails** mis en minuscules : `A@x.fr` et `a@x.fr` sont le même investisseur.
+- **Jours calendaires** (majorité, période du Girardin) à l'heure de Paris. Les 30 jours d'archivage sont des durées de 24 h, comparées à la seconde.
+- **L'archivage est calculé à la lecture**, rien n'est supprimé en base.
+- **Filtre invalide** (`?status=INCONNU`) : 422 plutôt que d'être ignoré. `?product=` accepte un id ou un IRI.
+- **Contrôles en échec** : même format que les autres 422, dans `violations` (`code`, `message`). Codes : `kyc_outdated`, `collection_cap_exceeded`, `eligibility_scpi_adult`, `eligibility_fcpi_multiple`, `max_amount`, `duplicate_subscription`, `eligibility_girardin_period`.
+- **Modifier un produit** ne revérifie pas les souscriptions existantes.
+
+### Limites connues et suite
+
+- **Validations simultanées d'un même produit** : un verrou optimiste (`version`) protège le plafond, le total et les doublons. La seconde requête reçoit 409 et doit réessayer. Un verrou pessimiste l'éviterait, mais bloquerait la ligne produit.
+- **Message et transaction** : avec le transport Doctrine, le message est inséré dans la même transaction que le changement de statut. Avec RabbitMQ cette garantie tombe : il faudrait une table d'envoi (outbox).
+- **Recherche `q`** : un `LIKE '%…%'` parcourt toute la table. Sur un gros volume, j'ajouterais un index trigramme (`pg_trgm`).
+- **Cache KYC sur disque** : à passer sur Redis s'il y a plusieurs serveurs.
+- **Ensuite** : migrations à la place de `schema:update`, authentification, analyse statique en CI.
