@@ -6,6 +6,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 final class SubscriptionTest extends ApiTestCase
 {
+    /** Une souscription naît PENDING et ne renvoie que l'essentiel de son produit et de son investisseur. */
     public function testCreatedPendingWithoutUselessData(): void
     {
         $product = $this->createProduct();
@@ -29,6 +30,7 @@ final class SubscriptionTest extends ApiTestCase
         self::assertSame(1, $this->api('GET', '/api/subscriptions')['totalItems']);
     }
 
+    /** Le statut et les dates envoyés par le client sont ignorés. */
     public function testClientChoosesNeitherStatusNorDates(): void
     {
         $subscription = $this->api('POST', '/api/subscriptions', [
@@ -46,6 +48,7 @@ final class SubscriptionTest extends ApiTestCase
         self::assertNull($subscription['statusChangedAt']);
     }
 
+    /** Un montant invalide ou sous le minimum du produit donne un 422 sur le champ amount. */
     #[DataProvider('invalidAmounts')]
     public function testInvalidAmountIsReportedOnAmount(mixed $amount): void
     {
@@ -69,6 +72,7 @@ final class SubscriptionTest extends ApiTestCase
         yield 'texte' => ['beaucoup'];
     }
 
+    /** Un montant égal au minimum du produit est accepté. */
     public function testExactMinimumIsAccepted(): void
     {
         $this->api('POST', '/api/subscriptions', [
@@ -80,6 +84,7 @@ final class SubscriptionTest extends ApiTestCase
         self::assertResponseStatusCodeSame(201);
     }
 
+    /** Une souscription vide donne un 422 qui liste tous les champs manquants. */
     public function testMissingFieldsAreAllListed(): void
     {
         $response = $this->api('POST', '/api/subscriptions', []);
@@ -88,6 +93,7 @@ final class SubscriptionTest extends ApiTestCase
         self::assertEqualsCanonicalizing(['product', 'investor', 'amount'], self::violationPaths($response));
     }
 
+    /** Souscrire à un produit inexistant donne un 422 sur le champ product. */
     public function testUnknownProductIsRejected(): void
     {
         $response = $this->api('POST', '/api/subscriptions', [

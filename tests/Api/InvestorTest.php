@@ -8,6 +8,7 @@ final class InvestorTest extends ApiTestCase
 {
     private const VALID = ['name' => 'Hélène Durand', 'email' => 'helene@example.com', 'birthDate' => '1985-04-12'];
 
+    /** Un investisseur peut être créé, modifié, relu et listé. */
     public function testCreateReadListAndUpdate(): void
     {
         $created = $this->api('POST', '/api/investors', self::VALID);
@@ -21,6 +22,7 @@ final class InvestorTest extends ApiTestCase
         self::assertSame(1, $this->api('GET', '/api/investors')['totalItems']);
     }
 
+    /** Chaque champ invalide donne un 422 qui désigne ce champ, et lui seul. */
     #[DataProvider('invalidFields')]
     public function testInvalidFieldIsReported(string $field, mixed $value): void
     {
@@ -38,6 +40,7 @@ final class InvestorTest extends ApiTestCase
         yield 'naissance dans le futur' => ['birthDate', '2999-01-01'];
     }
 
+    /** Un email déjà pris est refusé, même écrit avec d'autres majuscules. */
     #[DataProvider('duplicateEmails')]
     public function testEmailIsUnique(string $email): void
     {

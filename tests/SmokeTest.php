@@ -9,6 +9,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
  */
 final class SmokeTest extends WebTestCase
 {
+    /** L'application démarre et la documentation de l'API répond. */
     public function testApiDocumentationIsServed(): void
     {
         $client = self::createClient();
@@ -17,6 +18,7 @@ final class SmokeTest extends WebTestCase
         self::assertResponseIsSuccessful();
     }
 
+    /** La page d'accueil redirige vers la page candidat. */
     public function testHomePageLeadsToCandidatePage(): void
     {
         $client = self::createClient();

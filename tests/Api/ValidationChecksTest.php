@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 final class ValidationChecksTest extends ApiTestCase
 {
+    /** Un KYC expiré bloque la validation. */
     public function testOutdatedKyc(): void
     {
         $investor = $this->createInvestor(email: 'jean@kyc-expire.test');
@@ -15,6 +16,7 @@ final class ValidationChecksTest extends ApiTestCase
         self::assertSame(['kyc_outdated'], $this->validate($this->createSubscription(investor: $investor)));
     }
 
+    /** Le plafond de collecte peut être atteint exactement, mais pas dépassé d'un centime. */
     #[DataProvider('caps')]
     public function testCollectionCap(int $cap, array $expected): void
     {
@@ -32,6 +34,7 @@ final class ValidationChecksTest extends ApiTestCase
         yield 'dépassé d\'un centime' => [349_999, ['collection_cap_exceeded']];
     }
 
+    /** Une SCPI exige 18 ans révolus à la date de validation, en UTC. */
     #[DataProvider('birthDates')]
     public function testScpiRequiresAnAdult(string $now, string $birthDate, array $expected): void
     {
@@ -51,6 +54,7 @@ final class ValidationChecksTest extends ApiTestCase
         yield '18 ans à Paris, mais pas encore en UTC' => ['2026-06-16 00:30 Europe/Paris', '2008-06-16', ['eligibility_scpi_adult']];
     }
 
+    /** Un FCPI exige un montant multiple de 100 €. */
     #[DataProvider('fcpiAmounts')]
     public function testFcpiAmountIsAMultipleOfAHundredEuros(int $amount, array $expected): void
     {
@@ -66,6 +70,7 @@ final class ValidationChecksTest extends ApiTestCase
         yield '1 500,01 €' => [150_001, ['eligibility_fcpi_multiple']];
     }
 
+    /** Une assurance-vie n'est soumise ni à la règle d'âge de la SCPI ni à celle de montant du FCPI. */
     public function testRulesOfOtherTypesDoNotApply(): void
     {
         $subscription = $this->createSubscription(
@@ -77,6 +82,7 @@ final class ValidationChecksTest extends ApiTestCase
         self::assertSame([], $this->validate($subscription));
     }
 
+    /** Aucun type de produit n'a été oublié dans les règles d'éligibilité. */
     #[DataProvider('productTypes')]
     public function testEveryProductTypeHasAnEligibilityRule(ProductType $type): void
     {
@@ -91,6 +97,7 @@ final class ValidationChecksTest extends ApiTestCase
         }
     }
 
+    /** La réponse liste tous les contrôles en échec, et rien ne change : statut, total, messages. */
     public function testEveryFailureIsListedAndNothingChanges(): void
     {
         $subscription = $this->createDoomedSubscription();
@@ -107,6 +114,7 @@ final class ValidationChecksTest extends ApiTestCase
         self::assertSame(0, $this->api('GET', '/api/products/'.$subscription->getProduct()->getId())['totalCollected']);
     }
 
+    /** Une souscription déjà traitée répond 409, même si ses contrôles échoueraient aussi. */
     public function testConflictPrevailsOverChecks(): void
     {
         $subscription = $this->createDoomedSubscription();
@@ -118,6 +126,7 @@ final class ValidationChecksTest extends ApiTestCase
         self::assertResponseStatusCodeSame(409);
     }
 
+    /** 100 000 € exactement est accepté, un centime de plus est refusé. */
     #[DataProvider('maxAmounts')]
     public function testMaxAmount(int $amount, array $expected): void
     {
@@ -130,6 +139,7 @@ final class ValidationChecksTest extends ApiTestCase
         yield 'un centime de plus' => [10_000_001, ['max_amount']];
     }
 
+    /** Un investisseur ne peut pas avoir deux souscriptions validées sur le même produit. */
     public function testSecondValidatedSubscriptionOnTheSameProductIsRefused(): void
     {
         $product = $this->createProduct();
@@ -141,6 +151,7 @@ final class ValidationChecksTest extends ApiTestCase
         self::assertSame(['duplicate_subscription'], $this->validate($second));
     }
 
+    /** Ne comptent pas comme doublon : une souscription rejetée, en attente, d'un autre produit ou d'un autre investisseur. */
     public function testOnlyValidatedSubscriptionsOfTheSamePairCountAsDuplicates(): void
     {
         $product = $this->createProduct();
@@ -158,6 +169,7 @@ final class ValidationChecksTest extends ApiTestCase
         self::assertSame([], $this->validate($subscription));
     }
 
+    /** Le Girardin n'est validable que du 1er septembre au 15 décembre inclus, en UTC. */
     #[DataProvider('girardinDates')]
     public function testGirardinPeriod(string $now, array $expected): void
     {
@@ -181,6 +193,7 @@ final class ValidationChecksTest extends ApiTestCase
         yield 'janvier' => ['2027-01-10 12:00:00 UTC', $closed];
     }
 
+    /** Les contrôles d'origine et les nouvelles exigences sont listés dans la même réponse. */
     public function testOldAndNewChecksAreListedTogether(): void
     {
         $product = $this->createProduct(type: ProductType::Girardin, collectionCap: 1_000_000);

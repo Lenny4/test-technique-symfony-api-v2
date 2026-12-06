@@ -9,6 +9,7 @@ use Psr\Log\AbstractLogger;
 
 final class TimedKycCheckerTest extends TestCase
 {
+    /** La durée de chaque appel est journalisée, même s'il échoue. */
     public function testDurationIsLoggedEvenWhenTheCallFails(): void
     {
         $provider = $this->createStub(KycCheckerInterface::class);

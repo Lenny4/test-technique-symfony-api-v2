@@ -21,6 +21,7 @@ final class ArchivedSubscriptionTest extends ApiTestCase
         $this->uri = '/api/subscriptions/'.$this->createSubscription()->getId();
     }
 
+    /** Rejetée il y a exactement 30 jours, une souscription est encore visible partout. */
     public function testStillVisibleAfterExactlyThirtyDays(): void
     {
         $this->rejectThenTravelTo(self::THIRTY_DAYS_LATER);
@@ -32,6 +33,7 @@ final class ArchivedSubscriptionTest extends ApiTestCase
         self::assertResponseStatusCodeSame(409);
     }
 
+    /** Une seconde plus tard, elle disparaît de la liste et du total, quels que soient les filtres. */
     #[DataProvider('filters')]
     public function testArchivedIsNeverListed(string $query): void
     {
@@ -51,6 +53,7 @@ final class ArchivedSubscriptionTest extends ApiTestCase
         yield 'les deux' => ['status=REJECTED&q=jean'];
     }
 
+    /** Toute requête qui vise une souscription archivée répond 404. */
     #[DataProvider('requests')]
     public function testArchivedIsNotFound(string $method, string $suffix): void
     {
@@ -68,6 +71,7 @@ final class ArchivedSubscriptionTest extends ApiTestCase
         yield 'rejet' => ['POST', '/reject'];
     }
 
+    /** Une souscription validée n'est jamais archivée, même des années après. */
     public function testOldValidatedSubscriptionStaysVisible(): void
     {
         self::mockTime(new \DateTimeImmutable(self::REJECTED_AT));

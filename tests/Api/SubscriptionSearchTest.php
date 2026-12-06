@@ -31,7 +31,11 @@ final class SubscriptionSearchTest extends ApiTestCase
         $this->api('POST', "/api/subscriptions/{$this->ids['helene-epargne']}/validate");
     }
 
-    /** @param list<string> $expected */
+    /**
+     * Filtres, recherche et tri donnent les bons résultats, seuls ou combinés, avec un total juste.
+     *
+     * @param list<string> $expected
+     */
     #[DataProvider('searches')]
     public function testFiltersCombineAndTotalIsRight(string $query, array $expected): void
     {
@@ -64,6 +68,7 @@ final class SubscriptionSearchTest extends ApiTestCase
         yield 'q, statut, produit et tri' => ['q=e&status=PENDING&product={epargne}&order[createdAt]=asc', ['paul-epargne']];
     }
 
+    /** La recherche fonctionne avec la pagination : bon total, bonne deuxième page. */
     public function testSearchCombinesWithPagination(): void
     {
         for ($i = 0; $i < 30; ++$i) {
@@ -76,6 +81,7 @@ final class SubscriptionSearchTest extends ApiTestCase
         self::assertCount(2, $page['member']);
     }
 
+    /** Un filtre invalide donne un 422 plutôt qu'une liste non filtrée. */
     #[DataProvider('invalidQueries')]
     public function testInvalidFilterIsRefusedRatherThanIgnored(string $query): void
     {
@@ -93,6 +99,7 @@ final class SubscriptionSearchTest extends ApiTestCase
         yield 'sens de tri inconnu' => ['order[createdAt]=hasard'];
     }
 
+    /** Tous les paramètres de la liste apparaissent dans la documentation de l'API. */
     public function testParametersAreDocumented(): void
     {
         $this->client->request('GET', '/api/docs', server: ['HTTP_ACCEPT' => 'application/vnd.openapi+json']);

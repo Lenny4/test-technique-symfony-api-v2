@@ -8,6 +8,7 @@ final class ProductTest extends ApiTestCase
 {
     private const VALID = ['name' => 'Pierre', 'type' => 'SCPI', 'minimumAmount' => 100_000, 'collectionCap' => 5_000_000_000];
 
+    /** Un produit créé se relit tel quel, même avec un très gros plafond, et son total collecté démarre à 0. */
     public function testCreateAndRead(): void
     {
         // 50 M€ de plafond : dépasse la capacité d'un INTEGER PostgreSQL.
@@ -20,6 +21,7 @@ final class ProductTest extends ApiTestCase
         self::assertSame(0, $product['totalCollected']);
     }
 
+    /** Le client ne peut fixer le total collecté ni à la création ni à la modification. */
     public function testClientCannotSetTotalCollected(): void
     {
         $product = $this->api('POST', '/api/products', self::VALID + ['totalCollected' => 999]);
@@ -31,6 +33,7 @@ final class ProductTest extends ApiTestCase
         self::assertSame('Nouveau nom', $product['name']);
     }
 
+    /** Chaque champ invalide donne un 422 qui désigne ce champ, et lui seul. */
     #[DataProvider('invalidFields')]
     public function testInvalidFieldIsReported(string $field, mixed $value): void
     {
@@ -50,6 +53,7 @@ final class ProductTest extends ApiTestCase
         yield 'plafond nul' => ['collectionCap', 0];
     }
 
+    /** Un produit vide donne un 422 qui liste tous les champs manquants, pas seulement le premier. */
     public function testAllErrorsAreListed(): void
     {
         $response = $this->api('POST', '/api/products', []);
@@ -58,6 +62,7 @@ final class ProductTest extends ApiTestCase
         self::assertEqualsCanonicalizing(['name', 'type', 'minimumAmount', 'collectionCap'], self::violationPaths($response));
     }
 
+    /** Les règles s'appliquent aussi à la modification, pas seulement à la création. */
     public function testPatchIsValidatedToo(): void
     {
         $product = $this->createProduct();
@@ -67,6 +72,7 @@ final class ProductTest extends ApiTestCase
         self::assertSame(['name'], self::violationPaths($response));
     }
 
+    /** La liste est découpée en pages de 30 et annonce le bon total. */
     public function testListIsPaginated(): void
     {
         for ($i = 1; $i <= 31; ++$i) {

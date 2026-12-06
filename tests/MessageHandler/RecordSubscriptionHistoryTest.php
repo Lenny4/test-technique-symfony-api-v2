@@ -11,6 +11,7 @@ use Psr\Log\LoggerInterface;
 
 final class RecordSubscriptionHistoryTest extends ApiTestCase
 {
+    /** Un message est enregistré dans l'historique, et une seule fois s'il est relivré. */
     public function testEachMessageIsRecordedOnce(): void
     {
         $at = new \DateTimeImmutable(self::NOW);

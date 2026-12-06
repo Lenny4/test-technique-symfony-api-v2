@@ -8,6 +8,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 final class KycWiringTest extends KernelTestCase
 {
+    /** Dans l'application, une demande de KYC passe d'abord par le cache. */
     public function testApplicationGoesThroughTheCache(): void
     {
         // Le cache doit être à l'extérieur : sinon on mesurerait aussi les réponses en cache.

@@ -7,6 +7,7 @@ use PHPUnit\Framework\TestCase;
 
 final class SubscriptionStatusTest extends TestCase
 {
+    /** Seule une souscription PENDING peut changer de statut : vers VALIDATED ou REJECTED. */
     public function testOnlyPendingCanChange(): void
     {
         $allowed = [];

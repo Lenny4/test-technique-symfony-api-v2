@@ -38,6 +38,7 @@ final class CachedKycCheckerTest extends TestCase
         $this->checker = new CachedKycChecker($this->provider, new ArrayAdapter(clock: $this->clock));
     }
 
+    /** 50 demandes pour le même investisseur ne font qu'un seul appel au prestataire. */
     public function testAnswerIsReusedForTheSameInvestor(): void
     {
         for ($i = 0; $i < 50; ++$i) {
@@ -47,6 +48,7 @@ final class CachedKycCheckerTest extends TestCase
         self::assertCount(1, $this->provider->calls);
     }
 
+    /** Deux investisseurs ne partagent jamais la même réponse en cache. */
     public function testEachInvestorHasTheirOwnAnswer(): void
     {
         self::assertTrue($this->checker->isUpToDate('a@example.com'));
@@ -55,6 +57,7 @@ final class CachedKycCheckerTest extends TestCase
         self::assertSame(['a@example.com', 'a@kyc-expire.test'], $this->provider->calls);
     }
 
+    /** Une réponse « non à jour » est aussi gardée en cache. */
     public function testNegativeAnswerIsReusedToo(): void
     {
         self::assertFalse($this->checker->isUpToDate('a@kyc-expire.test'));
@@ -63,6 +66,7 @@ final class CachedKycCheckerTest extends TestCase
         self::assertCount(1, $this->provider->calls);
     }
 
+    /** La réponse est réutilisée pendant une heure, puis redemandée au prestataire. */
     public function testAnswerExpiresAfterOneHour(): void
     {
         $this->checker->isUpToDate('a@example.com');
@@ -76,6 +80,7 @@ final class CachedKycCheckerTest extends TestCase
         self::assertCount(2, $this->provider->calls);
     }
 
+    /** Une panne du prestataire n'est pas gardée en cache : l'appel suivant réessaie. */
     public function testFailureIsNotCached(): void
     {
         $this->provider->isDown = true;

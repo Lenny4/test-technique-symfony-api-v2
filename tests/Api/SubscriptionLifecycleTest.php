@@ -11,6 +11,7 @@ use Symfony\Component\Clock\Clock;
 
 final class SubscriptionLifecycleTest extends ApiTestCase
 {
+    /** Valider change le statut et sa date, augmente le total collecté et publie un message. */
     public function testValidate(): void
     {
         $subscription = $this->createSubscription(amount: 150_000);
@@ -28,6 +29,7 @@ final class SubscriptionLifecycleTest extends ApiTestCase
         self::assertSame(150_000, $this->totalCollected($subscription));
     }
 
+    /** Rejeter change le statut et sa date et publie un message, sans toucher au total collecté. */
     public function testReject(): void
     {
         $subscription = $this->createSubscription();
@@ -45,6 +47,7 @@ final class SubscriptionLifecycleTest extends ApiTestCase
         self::assertSame(0, $this->totalCollected($subscription));
     }
 
+    /** Une souscription déjà traitée répond 409 : aucun message publié, total collecté inchangé. */
     #[DataProvider('forbiddenTransitions')]
     public function testForbiddenTransitionIsAConflict(string $first, string $second): void
     {
@@ -65,6 +68,7 @@ final class SubscriptionLifecycleTest extends ApiTestCase
         yield 'rejeter deux fois' => ['reject', 'reject'];
     }
 
+    /** Valider ou rejeter une souscription inconnue répond 404. */
     #[DataProvider('transitions')]
     public function testUnknownSubscriptionIsNotFound(string $action): void
     {
@@ -79,6 +83,7 @@ final class SubscriptionLifecycleTest extends ApiTestCase
         yield ['reject'];
     }
 
+    /** Si une autre requête modifie le produit entre-temps, l'écriture est refusée au lieu d'écraser le total. */
     public function testConcurrentChangeOfTheSameProductIsDetected(): void
     {
         $subscription = $this->createSubscription();
